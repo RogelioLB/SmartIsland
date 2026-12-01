@@ -18,6 +18,15 @@ dependencyResolutionManagement {
     repositories {
         google()
         mavenCentral()
+        // Google Home APIs SDK (play-services-home 17.x) is not on Google Maven: download
+        // home.android.sdk_<version>.zip from developers.home.google.com and unzip it into libs/google-home-sdk.
+        maven {
+            url = uri("libs/google-home-sdk")
+            content {
+                includeModule("com.google.android.gms", "play-services-home")
+                includeModule("com.google.android.gms", "play-services-home-types")
+            }
+        }
     }
 }
 

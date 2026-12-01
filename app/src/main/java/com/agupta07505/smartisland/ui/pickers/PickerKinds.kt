@@ -13,8 +13,9 @@ import com.agupta07505.smartisland.util.PickerRequest
 internal object PickerKinds {
     const val APPS = "apps"
     const val UTILITY = "utility"
+    const val GOOGLE_HOME = "google_home"
 
-    private val supported = setOf(APPS, UTILITY)
+    private val supported = setOf(APPS, UTILITY, GOOGLE_HOME)
 
     /** [raw] when it names a picker this window can host, else null (the window then closes instead of showing nothing). */
     fun resolve(raw: String?): String? = raw?.takeIf { it in supported }
@@ -23,6 +24,7 @@ internal object PickerKinds {
     fun forRequest(picker: String?): String? = when (picker) {
         PickerRequest.APPS -> APPS
         PickerRequest.UTILITY -> UTILITY
+        PickerRequest.GOOGLE_HOME -> GOOGLE_HOME
         else -> null
     }
 }

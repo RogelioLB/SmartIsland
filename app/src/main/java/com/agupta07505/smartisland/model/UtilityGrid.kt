@@ -30,15 +30,21 @@ enum class UtilityType(val id: String) {
     AutoRotate("auto_rotate"),
     DarkMode("dark_mode"),
     BatterySaver("battery_saver"),
+    GoogleHome("google_home"),
+    /** One Google Home device, switched on/off by a tap; [UtilityPlacement.widgetId] is its slot in GoogleHomeTiles. */
+    HomeDevice("home_device"),
     AppWidget("app_widget");
 
     val resizable: Boolean get() = this == AppWidget
+
+    /** Types that can be placed many times, told apart by [UtilityPlacement.widgetId]. */
+    val hasSlot: Boolean get() = this == AppWidget || this == HomeDevice
 
     companion object {
         fun fromId(id: String?): UtilityType? = entries.firstOrNull { it.id == id }
 
         /** Utilities that can be added once each, in the add menu's order. Widgets are added separately. */
-        val singles: List<UtilityType> = entries.filter { it != AppWidget }
+        val singles: List<UtilityType> = entries.filter { !it.hasSlot }
     }
 }
 
@@ -72,7 +78,11 @@ data class UtilityPlacement(
     val widgetId: Int = UtilityGrid.NO_WIDGET
 ) {
     /** Stable identity: a utility is unique by type, a widget by its id. */
-    val key: String get() = if (type == UtilityType.AppWidget) "widget:$widgetId" else type.id
+    val key: String get() = when (type) {
+        UtilityType.AppWidget -> "widget:$widgetId"
+        UtilityType.HomeDevice -> "home:$widgetId"
+        else -> type.id
+    }
 
     val bottom: Int get() = row + rowSpan
     val right: Int get() = col + colSpan
@@ -87,7 +97,7 @@ data class UtilityPlacement(
             bottom <= UtilityGrid.TOTAL_ROWS && right <= UtilityGrid.COLUMNS &&
             UtilityGrid.tabOfRow(row) == UtilityGrid.tabOfRow(bottom - 1) &&
             (type.resizable || (rowSpan == 1 && colSpan == 1)) &&
-            (type != UtilityType.AppWidget || widgetId != UtilityGrid.NO_WIDGET)
+            (!type.hasSlot || widgetId != UtilityGrid.NO_WIDGET)
 
     fun overlaps(other: UtilityPlacement): Boolean =
         row < other.bottom && other.row < bottom && col < other.right && other.col < right
@@ -133,7 +143,11 @@ object UtilityLayout {
         val kept = ArrayList<UtilityPlacement>()
         val keys = HashSet<String>()
         for (raw in layout) {
-            val p = if (raw.type.resizable) raw else raw.copy(rowSpan = 1, colSpan = 1, widgetId = UtilityGrid.NO_WIDGET)
+            val p = when {
+                raw.type.resizable -> raw
+                raw.type.hasSlot -> raw.copy(rowSpan = 1, colSpan = 1)
+                else -> raw.copy(rowSpan = 1, colSpan = 1, widgetId = UtilityGrid.NO_WIDGET)
+            }
             if (!p.isValid) continue
             if (!keys.add(p.key)) continue
             if (kept.any { it.overlaps(p) }) { keys.remove(p.key); continue }

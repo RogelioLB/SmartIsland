@@ -14,4 +14,5 @@ package com.agupta07505.smartisland.util
 object PickerRequest {
     const val APPS = "apps"
     const val UTILITY = "utility"
+    const val GOOGLE_HOME = "google_home"
 }

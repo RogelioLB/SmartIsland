@@ -51,3 +51,6 @@ ISLAND_HORIZONTAL_ALIGNMENT_FIX.md
 
 # Scripts
 scripts/
+
+# Google Home APIs SDK (proprietary, downloaded by hand; see settings.gradle.kts)
+libs/google-home-sdk/

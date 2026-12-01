@@ -28,7 +28,8 @@ android {
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.agupta07505.smartisland"
+        // The fork installs next to the original app and has its own Google OAuth client (Google Home APIs).
+        applicationId = "com.rogeliolb.smartisland"
         minSdk = 26
         targetSdk = 36
         versionCode = 9
@@ -150,6 +151,13 @@ dependencies {
     implementation("dev.rikka.shizuku:api:13.1.5")
     implementation("dev.rikka.shizuku:provider:13.1.5")
 
+    // Google Home APIs: lists the user's Google Home devices and switches them on and off (see home/GoogleHome.kt).
+    implementation("com.google.android.gms:play-services-home:17.12.0")
+    implementation("com.google.android.gms:play-services-home-types:17.12.0")
+    // 1.11+ is required: the Home SDK calls Mutex.unlock$default, which older coroutines do not have.
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-play-services:1.11.0")
+
     // Hidden-API exemptions (used for the overlay's touch-through region); no root or LSPosed app needed.
     implementation("org.lsposed.hiddenapibypass:hiddenapibypass:6.1")
 
@@ -158,7 +166,7 @@ dependencies {
 
     testImplementation("junit:junit:4.13.2")
     testImplementation("io.mockk:mockk:1.13.10")
-    testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.8.0")
+    testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.11.0")
     testImplementation("app.cash.turbine:turbine:1.1.0")
     testImplementation("org.json:json:20240303")
 

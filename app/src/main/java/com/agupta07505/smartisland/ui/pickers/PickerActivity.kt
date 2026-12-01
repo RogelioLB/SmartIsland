@@ -25,6 +25,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.agupta07505.smartisland.R
 import com.agupta07505.smartisland.data.SmartIslandSettings
 import com.agupta07505.smartisland.data.SmartIslandSettingsRepository
+import com.agupta07505.smartisland.home.GoogleHome
 import com.agupta07505.smartisland.model.UtilityLayout
 import com.agupta07505.smartisland.ui.SmartIslandTheme
 import com.agupta07505.smartisland.util.UtilityWidgets
@@ -46,6 +47,8 @@ class PickerActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         kind = PickerKinds.resolve(intent?.getStringExtra(EXTRA_KIND))
         if (kind == null) { finish(); return }
+        // The Google Home consent screen is launched through this activity, which must register for it in onCreate.
+        runCatching { GoogleHome.client(this).registerActivityResultCallerForPermissions(this) }
 
         setContent {
             val settings by settingsRepository.settings.collectAsStateWithLifecycle(
@@ -63,6 +66,7 @@ class PickerActivity : ComponentActivity() {
                         repository = settingsRepository,
                         onDismiss = { finish() }
                     )
+                    KIND_GOOGLE_HOME -> GoogleHomeDialog(onDismiss = { finish() })
                     KIND_UTILITY -> UtilityPickerHost(
                         settings = settings,
                         repository = settingsRepository,
@@ -98,6 +102,7 @@ class PickerActivity : ComponentActivity() {
         private const val EXTRA_KIND = "picker_kind"
         const val KIND_APPS = PickerKinds.APPS
         const val KIND_UTILITY = PickerKinds.UTILITY
+        const val KIND_GOOGLE_HOME = PickerKinds.GOOGLE_HOME
 
         fun intentFor(context: Context, kind: String): Intent =
             Intent(context.applicationContext, PickerActivity::class.java)

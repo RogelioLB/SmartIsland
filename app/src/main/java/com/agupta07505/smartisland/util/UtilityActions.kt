@@ -119,7 +119,14 @@ object UtilityActions {
             UtilityType.AutoRotate -> toggleAutoRotate(app)
             UtilityType.DarkMode -> toggleDarkMode(app)
             UtilityType.BatterySaver -> toggleBatterySaver(app)
+            // Opens the Google Home panel (devices with on/off switches) in the picker window, over whatever is on screen.
+            UtilityType.GoogleHome -> {
+                openPicker(app, PickerRequest.GOOGLE_HOME)
+                UtilityBridge.collapse?.invoke()
+            }
             UtilityType.AppWidget -> Unit
+            // A pinned Google Home device is switched by its tile (it needs the device id, see UtilitiesSection).
+            UtilityType.HomeDevice -> Unit
         }
     }
 

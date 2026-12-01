@@ -251,6 +251,19 @@ internal fun UtilitiesEditorCard(settings: SmartIslandSettings, repository: Smar
                                 contentDescription = stringResource(utilityLabelRes(item.type)),
                                 tint = MaterialTheme.colorScheme.primary
                             )
+                            if (item.type == UtilityType.HomeDevice) {
+                                val name = remember(item.widgetId) {
+                                    com.agupta07505.smartisland.home.GoogleHomeTiles.device(context, item.widgetId)?.name
+                                }
+                                Text(
+                                    name ?: stringResource(R.string.utility_home_device),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    maxLines = 1,
+                                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                                    modifier = Modifier.padding(horizontal = 4.dp)
+                                )
+                            }
                             if (item.type == UtilityType.AppWidget) {
                                 Text(
                                     "${item.colSpan} × ${item.rowSpan}",
@@ -270,6 +283,9 @@ internal fun UtilitiesEditorCard(settings: SmartIslandSettings, repository: Smar
                     settings = settings,
                     onRemove = {
                         if (selected.type == UtilityType.AppWidget) UtilityWidgets.deleteId(context, selected.widgetId)
+                        if (selected.type == UtilityType.HomeDevice) {
+                            com.agupta07505.smartisland.home.GoogleHomeTiles.forget(context, selected.widgetId)
+                        }
                         selectedKey = null
                         save(UtilityLayout.remove(layout, selected.key))
                     },

@@ -45,6 +45,8 @@ import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.AirplanemodeActive
 import androidx.compose.material.icons.rounded.AvTimer
 import androidx.compose.material.icons.rounded.BatterySaver
+import androidx.compose.material.icons.rounded.Home
+import androidx.compose.material.icons.rounded.Lightbulb
 import androidx.compose.material.icons.rounded.Bluetooth
 import androidx.compose.material.icons.rounded.BrightnessAuto
 import androidx.compose.material.icons.rounded.BrightnessMedium
@@ -72,6 +74,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
@@ -95,6 +98,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import com.agupta07505.smartisland.R
+import com.agupta07505.smartisland.home.GoogleHome
+import com.agupta07505.smartisland.home.GoogleHomeTiles
 import com.agupta07505.smartisland.data.SmartIslandSettings
 import com.agupta07505.smartisland.di.SmartIslandRepositories
 import com.agupta07505.smartisland.model.FloatingWindowRoute
@@ -144,6 +149,8 @@ internal fun utilityLabelRes(type: UtilityType): Int = when (type) {
     UtilityType.AutoRotate -> R.string.utility_auto_rotate
     UtilityType.DarkMode -> R.string.utility_dark_mode
     UtilityType.BatterySaver -> R.string.utility_battery_saver
+    UtilityType.GoogleHome -> R.string.utility_google_home
+    UtilityType.HomeDevice -> R.string.utility_home_device
     UtilityType.AppWidget -> R.string.utility_app_widget
 }
 
@@ -166,6 +173,8 @@ internal fun utilityIcon(type: UtilityType): ImageVector = when (type) {
     UtilityType.AutoRotate -> Icons.Rounded.ScreenRotation
     UtilityType.DarkMode -> Icons.Rounded.DarkMode
     UtilityType.BatterySaver -> Icons.Rounded.BatterySaver
+    UtilityType.GoogleHome -> Icons.Rounded.Home
+    UtilityType.HomeDevice -> Icons.Rounded.Lightbulb
     UtilityType.AppWidget -> Icons.Rounded.Widgets
 }
 
@@ -201,6 +210,10 @@ internal fun UtilitiesContainer(settings: SmartIslandSettings, modifier: Modifie
     }
 
     fun onTap(item: UtilityPlacement) {
+        if (item.type == UtilityType.HomeDevice) {
+            toggleHomeDevice(context, item.widgetId)
+            return
+        }
         if (item.type == UtilityType.Timer) {
             pickingTimer = true
             return
@@ -369,6 +382,7 @@ internal fun UtilitiesContainer(settings: SmartIslandSettings, modifier: Modifie
                         } else {
                             UtilityTile(
                                 item.type,
+                                slot = item.widgetId,
                                 onClick = { onTap(item) },
                                 gestureModifier = Modifier.longPressDrag(
                                     key = listOf(item.key, layout, pitchX, pitchY),
@@ -560,8 +574,30 @@ internal fun BoxScope.UtilitiesSettingsButton() {
     }
 }
 
+/** Switches the Google Home device behind tile [slot]; a toast says so when it is gone or does not answer. */
+private fun toggleHomeDevice(context: Context, slot: Int) {
+    val app = context.applicationContext
+    val pinned = GoogleHomeTiles.device(app, slot)
+    if (pinned == null) {
+        android.widget.Toast.makeText(app, R.string.google_home_device_missing, android.widget.Toast.LENGTH_SHORT).show()
+        return
+    }
+    UtilityActions.launch {
+        val result = GoogleHome.toggle(app, pinned.deviceId)
+        if (result == null) {
+            android.os.Handler(android.os.Looper.getMainLooper()).post {
+                android.widget.Toast.makeText(app, R.string.google_home_switch_failed, android.widget.Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+}
+
 @Composable
-private fun UtilityTile(type: UtilityType, onClick: () -> Unit, gestureModifier: Modifier = Modifier) {
+private fun UtilityTile(type: UtilityType, slot: Int, onClick: () -> Unit, gestureModifier: Modifier = Modifier) {
+    if (type == UtilityType.HomeDevice) {
+        HomeDeviceTile(slot = slot, onClick = onClick, gestureModifier = gestureModifier)
+        return
+    }
     val palette = LocalIslandPalette.current
     val context = LocalContext.current
     val active = utilityActive(type, context)
@@ -582,6 +618,50 @@ private fun UtilityTile(type: UtilityType, onClick: () -> Unit, gestureModifier:
             tint = palette.accentCyan,
             modifier = Modifier.size(26.dp)
         )
+    }
+}
+
+/**
+ * A pinned Google Home device: its name under a bulb, lit while Google Home reports it on and dimmed while it is
+ * offline. A tap switches it (see [toggleHomeDevice]).
+ */
+@Composable
+private fun HomeDeviceTile(slot: Int, onClick: () -> Unit, gestureModifier: Modifier) {
+    val palette = LocalIslandPalette.current
+    val context = LocalContext.current
+    val pinned = remember(slot) { GoogleHomeTiles.device(context, slot) }
+    val live by remember(pinned?.deviceId) {
+        pinned?.let { GoogleHome.device(context, it.deviceId) } ?: kotlinx.coroutines.flow.flowOf(null)
+    }.collectAsState(initial = null)
+    val on = live?.isOn == true
+    val state = live
+    val offline = state != null && !state.online
+    val name = live?.name ?: pinned?.name ?: stringResource(R.string.utility_home_device)
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .clip(RoundedCornerShape(14.dp))
+            .background(if (on) palette.accentCyan.copy(alpha = 0.28f) else palette.text.copy(alpha = 0.10f))
+            .combinedClickable(onClick = onClick, onLongClick = {})
+            .then(gestureModifier)
+            .padding(horizontal = 4.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Icon(
+                imageVector = Icons.Rounded.Lightbulb,
+                contentDescription = null,
+                tint = if (on) palette.accentCyan else palette.textTertiary,
+                modifier = Modifier.size(22.dp).graphicsLayer { alpha = if (offline) 0.4f else 1f }
+            )
+            Text(
+                text = name,
+                color = if (on) palette.text else palette.textTertiary,
+                fontSize = 10.sp,
+                maxLines = 1,
+                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+            )
+        }
     }
 }
 
