@@ -25,6 +25,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.rounded.Add
@@ -1720,7 +1721,8 @@ private fun AddAppTile(onClick: () -> Unit) {
             text = stringResource(R.string.pin_apps_add),
             color = palette.text,
             fontSize = 10.sp,
-            maxLines = 1
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
         )
     }
 }
@@ -1814,7 +1816,8 @@ private fun ShortcutApp(
             text = if (isFolder) stringResource(R.string.pinned_folder_label) else app.label,
             color = LocalIslandPalette.current.text,
             fontSize = 10.sp,
-            maxLines = 1
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
         )
     }
 }
@@ -1901,7 +1904,8 @@ private fun AppActionChip(action: AppShortcutAction, onClick: () -> Unit, modifi
             fontSize = 11.sp,
             lineHeight = 13.sp,
             textAlign = TextAlign.Center,
-            maxLines = 2
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis
         )
     }
 }

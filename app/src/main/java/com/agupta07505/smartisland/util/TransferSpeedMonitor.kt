@@ -14,6 +14,7 @@ import android.net.NetworkCapabilities
 import android.net.TrafficStats
 import android.os.PowerManager
 import android.os.SystemClock
+import com.agupta07505.smartisland.R
 import com.agupta07505.smartisland.data.INotificationRepository
 import com.agupta07505.smartisland.model.IslandMode
 import com.agupta07505.smartisland.model.IslandNotification
@@ -201,9 +202,13 @@ class TransferSpeedMonitor(
             IslandNotification(
                 key = key,
                 packageName = "com.android.systemui",
-                appName = "Network",
-                title = if (upload) "Uploading" else "Downloading",
-                text = "Network activity",
+                appName = context.getString(R.string.net_conn_other),
+                title = if (upload) {
+                    context.getString(R.string.svc_transfer_uploading)
+                } else {
+                    context.getString(R.string.svc_transfer_downloading)
+                },
+                text = context.getString(R.string.svc_transfer_network_activity),
                 timeMillis = cardStartedAt,
                 category = "progress",
                 mode = IslandMode.DownloadUpload,

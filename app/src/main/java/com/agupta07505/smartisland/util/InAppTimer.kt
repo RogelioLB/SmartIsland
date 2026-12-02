@@ -17,6 +17,7 @@ import android.os.Handler
 import android.os.Looper
 import android.os.VibrationEffect
 import android.os.Vibrator
+import com.agupta07505.smartisland.R
 import com.agupta07505.smartisland.di.SmartIslandRepositories
 import com.agupta07505.smartisland.model.IslandMode
 import com.agupta07505.smartisland.model.IslandNotification
@@ -197,12 +198,12 @@ object InAppTimer {
         val card = IslandNotification(
             key = KEY,
             packageName = app.packageName,
-            appName = "Timer",
-            title = "Timer",
+            appName = app.getString(R.string.expanded_timer_title),
+            title = app.getString(R.string.expanded_timer_title),
             text = when {
-                s.finished -> "Time's up"
-                s.running -> "Running"
-                else -> "Paused"
+                s.finished -> app.getString(R.string.media_timer_times_up)
+                s.running -> app.getString(R.string.svc_running)
+                else -> app.getString(R.string.media_paused)
             },
             // A running timer counts down to its end; a paused or finished one does not move.
             timeMillis = if (s.running) s.endMs else now + remaining,

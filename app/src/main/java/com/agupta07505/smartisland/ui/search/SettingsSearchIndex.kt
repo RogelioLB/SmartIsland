@@ -76,7 +76,7 @@ internal fun buildSettingsSearchIndex(str: (Int) -> String): List<SettingsSearch
     val historyScreen = str(R.string.card_notification_history_title)
     val backupScreen = str(R.string.card_backup_restore_title)
     val permScreen = str(R.string.card_permissions_setup_title)
-    val diagScreen = "Diagnostic log"
+    val diagScreen = str(R.string.search_diagnostic_log)
     val aboutScreen = str(R.string.card_about_title)
 
     val out = ArrayList<SettingsSearchEntry>(96)
@@ -104,11 +104,11 @@ internal fun buildSettingsSearchIndex(str: (Int) -> String): List<SettingsSearch
     IslandEvent.entries.forEach { event ->
         add(
             id = "event.${event.id}",
-            title = event.label,
+            title = str(com.agupta07505.smartisland.ui.eventLabelRes(event)),
             target = SearchTarget.Tab(StudioTab.Studio),
             screen = home,
             icon = iconFor(event),
-            keywords = listOf(event.shortLabel, event.group, "event", "switch", "toggle", "show"),
+            keywords = listOf(str(com.agupta07505.smartisland.ui.eventShortLabelRes(event)), event.shortLabel, event.group, "event", "switch", "toggle", "show"),
             rowKey = eventSearchKey(event)
         )
     }
@@ -175,7 +175,7 @@ internal fun buildSettingsSearchIndex(str: (Int) -> String): List<SettingsSearch
     )
 
     add(
-        "settings.theme", "Theme", SearchTarget.Tab(StudioTab.Settings), settingsTab,
+        "settings.theme", str(R.string.search_theme), SearchTarget.Tab(StudioTab.Settings), settingsTab,
         Icons.Rounded.Settings, "", listOf("dark", "light", "system", "mode", "night", "appearance")
     )
 
@@ -495,14 +495,14 @@ internal fun buildSettingsSearchIndex(str: (Int) -> String): List<SettingsSearch
     )
 
     add(
-        "faceid.screen", "Face ID settings", detail(FeatureDetailSection.FaceIdSettings), home, Icons.Rounded.Face,
-        "Animation style, fingerprint animation and App Face ID",
+        "faceid.screen", str(R.string.search_face_id_settings), detail(FeatureDetailSection.FaceIdSettings), home, Icons.Rounded.Face,
+        str(R.string.search_face_id_settings_desc),
         listOf("face id", "face unlock", "animation", "style", "expanded", "mix", "cutout", "app lock", "app face id", "scan", "fingerprint")
     )
 
     add(
         "diag.screen", diagScreen, detail(FeatureDetailSection.Diagnostics), diagScreen, Icons.Rounded.BugReport,
-        "Record what the island does, to find problems",
+        str(R.string.search_diagnostic_log_desc),
         listOf("log", "debug", "bug", "report", "export", "record", "crash", "developer", "trace")
     )
 

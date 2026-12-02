@@ -37,11 +37,13 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.agupta07505.smartisland.data.SmartIslandCommand
+import com.agupta07505.smartisland.R
 import com.agupta07505.smartisland.data.SmartIslandSettings
 import com.agupta07505.smartisland.di.SmartIslandRepositories
 import com.agupta07505.smartisland.model.IslandNotification
@@ -206,7 +208,8 @@ fun DownloadExpanded(
                             text = badgeLabel,
                             color = accentColor,
                             fontSize = 11.sp,
-                            fontWeight = FontWeight.Bold
+                            fontWeight = FontWeight.Bold,
+                            maxLines = 1
                         )
                     }
                 }
@@ -271,9 +274,10 @@ fun DownloadExpanded(
         }
 
         // Speed / ETA read from the notification, or the measured speed of an estimated card
+        val estimatedLabel = stringResource(R.string.expanded_transfer_estimated)
         val detailLine = listOfNotNull(
             notification.transferDetail.takeIf { it.isNotBlank() },
-            "Estimated from network speed".takeIf { notification.isEstimatedTransfer }
+            estimatedLabel.takeIf { notification.isEstimatedTransfer }
         ).joinToString(" · ")
         if (detailLine.isNotBlank()) {
             Text(
@@ -294,6 +298,7 @@ fun DownloadExpanded(
                 notification.actionIntents.forEach { action ->
                     Box(
                         modifier = Modifier
+                            .weight(1f, fill = false)
                             .height(28.dp)
                             .clip(RoundedCornerShape(14.dp))
                             .background(LocalIslandPalette.current.chipFill)
@@ -301,7 +306,7 @@ fun DownloadExpanded(
                                 if (action.pendingIntent != null) {
                                     triggerAction(context, notification.packageName, action.pendingIntent, action.title, notification.contentIntent)
                                 } else {
-                                    Toast.makeText(context, "Clicked: ${action.title}", Toast.LENGTH_SHORT).show()
+                                    Toast.makeText(context, context.getString(R.string.expanded_action_clicked, action.title), Toast.LENGTH_SHORT).show()
                                 }
                                 val repo = SmartIslandRepositories.notificationRepository(context)
                                 repo.removeNotification(notification.key)
@@ -315,7 +320,9 @@ fun DownloadExpanded(
                             text = action.title,
                             color = Color(0xFF1F2937),
                             fontSize = 11.sp,
-                            fontWeight = FontWeight.Medium
+                            fontWeight = FontWeight.Medium,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
                         )
                     }
                 }

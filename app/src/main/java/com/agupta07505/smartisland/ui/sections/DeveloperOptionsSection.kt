@@ -75,6 +75,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.agupta07505.smartisland.BuildConfig
@@ -134,7 +135,7 @@ fun DeveloperOptionsSection(
                 } else {
                     Toast.makeText(
                         context,
-                        context.getString(R.string.toast_logs_export_failed, result.exceptionOrNull()?.localizedMessage ?: "Unknown Error"),
+                        context.getString(R.string.toast_logs_export_failed, result.exceptionOrNull()?.localizedMessage ?: context.getString(R.string.updates_unknown_error)),
                         Toast.LENGTH_LONG
                     ).show()
                 }
@@ -227,6 +228,7 @@ fun DeveloperOptionsSection(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Row(
+                        modifier = Modifier.weight(1f),
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
@@ -394,28 +396,35 @@ fun DeveloperOptionsSection(
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f))
 
                 DiagnosticItem(
-                    label = "Device",
+                    label = stringResource(R.string.updates_dev_device),
                     value = "${Build.MANUFACTURER.replaceFirstChar { it.uppercase() }} ${Build.MODEL} (Android ${Build.VERSION.RELEASE}, API ${Build.VERSION.SDK_INT})"
                 )
                 DiagnosticItem(
-                    label = "App Build",
+                    label = stringResource(R.string.updates_dev_app_build),
                     value = "v${BuildConfig.VERSION_NAME} (${BuildConfig.BUILD_TYPE})"
                 )
                 DiagnosticItem(
-                    label = "OEM Rules",
+                    label = stringResource(R.string.updates_dev_oem_rules),
                     value = OemDeviceRules.detectCurrentDevice().name
                 )
                 DiagnosticItem(
-                    label = "Overlay Permission",
-                    value = if (Settings.canDrawOverlays(context)) "Granted" else "Denied"
+                    label = stringResource(R.string.updates_dev_overlay_permission),
+                    value = if (Settings.canDrawOverlays(context)) stringResource(R.string.perm_status_granted) else stringResource(R.string.updates_dev_denied)
                 )
                 DiagnosticItem(
-                    label = "Shizuku Status",
-                    value = if (ShizukuManager.isBinderAvailable() && ShizukuManager.hasPermission()) "Authorized" else "Not Connected"
+                    label = stringResource(R.string.updates_dev_shizuku_status),
+                    value = if (ShizukuManager.isBinderAvailable() && ShizukuManager.hasPermission()) stringResource(R.string.updates_dev_authorized) else stringResource(R.string.updates_dev_not_connected)
                 )
                 DiagnosticItem(
-                    label = "Island Geometry",
-                    value = "${settings.width.toInt()}x${settings.height.toInt()}dp (Y: ${settings.yOffset.toInt()}dp, R: ${settings.cornerRadius.toInt()}dp, Opacity: ${(settings.opacity * 100).toInt()}%)"
+                    label = stringResource(R.string.updates_dev_island_geometry),
+                    value = stringResource(
+                        R.string.updates_dev_island_geometry_value,
+                        settings.width.toInt(),
+                        settings.height.toInt(),
+                        settings.yOffset.toInt(),
+                        settings.cornerRadius.toInt(),
+                        (settings.opacity * 100).toInt()
+                    )
                 )
             }
         }
@@ -479,11 +488,14 @@ private fun DiagnosticItem(label: String, value: String) {
             fontWeight = FontWeight.SemiBold,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
+        Spacer(Modifier.width(12.dp))
         Text(
             text = value,
             style = MaterialTheme.typography.bodySmall,
             fontFamily = FontFamily.Monospace,
-            color = MaterialTheme.colorScheme.onSurface
+            color = MaterialTheme.colorScheme.onSurface,
+            textAlign = TextAlign.End,
+            modifier = Modifier.weight(1f)
         )
     }
 }

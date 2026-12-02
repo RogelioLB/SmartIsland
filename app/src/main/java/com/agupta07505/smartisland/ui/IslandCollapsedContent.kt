@@ -29,6 +29,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -62,6 +63,8 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.material3.Icon
 import com.agupta07505.smartisland.ui.IslandText as Text
+import androidx.compose.ui.res.stringResource
+import com.agupta07505.smartisland.R
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.mutableLongStateOf
@@ -91,7 +94,8 @@ fun IslandCollapsedContent(
     settings: SmartIslandSettings,
     modifier: Modifier = Modifier,
     /** The idle widget to draw while no card is on the island (mode Empty); null = nothing. See ui/IdleWidgets.kt. */
-    idleWidget: IdleWidgetFrame? = null
+    idleWidget: IdleWidgetFrame? = null,
+    isLandscape: Boolean = false
 ) {
     val density = LocalDensity.current
     val maxTranslationPx = with(density) { COLLAPSED_TRANSLATION_MAX_DP.toPx() }
@@ -99,7 +103,22 @@ fun IslandCollapsedContent(
     val translationXLeft = translationProgress * maxTranslationPx
     val translationXRight = -translationProgress * maxTranslationPx
 
+    val centeredLandscapeIdle = mode == IslandMode.Empty && isLandscape && idleWidget != null && !idleWidget.compact
+
     Box(modifier = modifier.fillMaxSize()) {
+        if (centeredLandscapeIdle) {
+            Row(
+                modifier = Modifier
+                    .align(Alignment.Center)
+                    .padding(horizontal = 10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                IdleWidgetSlot(idleWidget, right = false)
+                IdleWidgetSlot(idleWidget, right = true)
+                IdleIndicators(idleWidget)
+            }
+        } else {
         Box(
             modifier = Modifier
                 .align(Alignment.CenterStart)
@@ -184,7 +203,7 @@ fun IslandCollapsedContent(
                     ) {
                         Icon(
                             com.agupta07505.smartisland.ui.expanded.connectivityLeadingIcon(notification?.category),
-                            contentDescription = "Connection",
+                            contentDescription = stringResource(R.string.island_cd_connection),
                             tint = connectionAccent,
                             modifier = Modifier.size(14.dp)
                         )
@@ -200,7 +219,7 @@ fun IslandCollapsedContent(
                     ) {
                         Icon(
                             Icons.Rounded.FlashlightOn,
-                            contentDescription = "Flashlight",
+                            contentDescription = stringResource(R.string.expanded_flashlight_title),
                             tint = Color(settings.flashlightColor),
                             modifier = Modifier.size(14.dp)
                         )
@@ -244,7 +263,10 @@ fun IslandCollapsedContent(
                 IslandMode.IncomingCall -> {
                     if (notification?.isCallRinging == true || notification?.isCallConnecting == true) {
                         Text(
-                            text = notification?.callStatusText?.takeIf { it.isNotBlank() } ?: "Ringing...",
+                            text = notification?.callStatusText?.takeIf { it.isNotBlank() } ?: stringResource(R.string.island_call_ringing),
+                            modifier = Modifier.widthIn(max = 72.dp),
+                            maxLines = 1,
+                            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                             color = Color(settings.callColor),
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Bold
@@ -294,7 +316,8 @@ fun IslandCollapsedContent(
                 }
                 IslandMode.Flashlight -> {
                     Text(
-                        text = "ON",
+                        text = stringResource(R.string.island_flashlight_on),
+                        maxLines = 1,
                         color = Color(0xFFFACC15),
                         fontSize = 11.sp,
                         fontWeight = FontWeight.Bold
@@ -309,7 +332,14 @@ fun IslandCollapsedContent(
                 IslandMode.Stopwatch -> {
                     StopwatchTimer(notification = notification, color = Color(settings.stopwatchColor))
                 }
-                IslandMode.Empty -> IdleWidgetSlot(idleWidget, right = true)
+                IslandMode.Empty -> androidx.compose.foundation.layout.Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(4.dp)
+                ) {
+                    IdleWidgetSlot(idleWidget, right = true)
+                    // Bluetooth and the mode as fixed glyphs, see IdleIndicators.
+                    IdleIndicators(idleWidget)
+                }
             }
         }
         }
@@ -317,6 +347,7 @@ fun IslandCollapsedContent(
         // The small idle circle has no two sides: its one value sits in the middle.
         if (mode == IslandMode.Empty) {
             Box(modifier = Modifier.align(Alignment.Center)) { IdleWidgetCompact(idleWidget) }
+        }
         }
     }
 }
@@ -333,7 +364,7 @@ internal fun HotspotCollapsedGlyph(notification: IslandNotification?, settings: 
     ) {
         Icon(
             imageVector = Icons.Rounded.WifiTethering,
-            contentDescription = "Hotspot",
+            contentDescription = stringResource(R.string.utility_hotspot),
             tint = hotspotColor,
             modifier = Modifier.size(15.dp)
         )
@@ -565,24 +596,29 @@ private fun LiveActivityCollapsedRight(notification: IslandNotification?, settin
             Color(settings.liveActivityColor)
         }
     }
-    val etaText = remember(notification) {
-        if (notification == null) return@remember "Active"
+    val activeLabel = stringResource(R.string.island_live_activity_active)
+    val arrivedLabel = stringResource(R.string.island_live_activity_arrived)
+    val etaText = remember(notification, activeLabel, arrivedLabel) {
+        if (notification == null) return@remember activeLabel
         val text = "${notification.title} ${notification.text}"
         val matcher = java.util.regex.Pattern.compile("(\\d+)\\s*(?:mins?|minutes?|min|m)\\b", java.util.regex.Pattern.CASE_INSENSITIVE).matcher(text)
         if (matcher.find()) {
             "${matcher.group(1)} min"
         } else if (text.lowercase().contains("arrived")) {
-            "Arrived"
+            arrivedLabel
         } else {
-            "Active"
+            activeLabel
         }
     }
 
     Text(
         text = etaText,
+        modifier = Modifier.widthIn(max = 72.dp),
         color = brandColor,
         fontSize = 11.sp,
-        fontWeight = FontWeight.Bold
+        fontWeight = FontWeight.Bold,
+        maxLines = 1,
+        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
     )
 }
 
@@ -607,14 +643,14 @@ internal fun NavigationCollapsedGlyph(notification: IslandNotification?, setting
     if (turnDirection == com.agupta07505.smartisland.util.TurnDirection.DESTINATION) {
         Icon(
             imageVector = Icons.Rounded.LocationOn,
-            contentDescription = "Destination",
+            contentDescription = stringResource(R.string.island_cd_destination),
             tint = navColor,
             modifier = Modifier.size(18.dp)
         )
     } else {
         Icon(
             imageVector = Icons.Rounded.Navigation,
-            contentDescription = "Turn direction",
+            contentDescription = stringResource(R.string.island_cd_turn_direction),
             tint = navColor,
             modifier = Modifier
                 .size(18.dp)
@@ -625,20 +661,22 @@ internal fun NavigationCollapsedGlyph(notification: IslandNotification?, setting
 
 @Composable
 private fun NavigationCollapsedRight(notification: IslandNotification?, settings: SmartIslandSettings = SmartIslandSettings.Default) {
-    val distanceText = remember(notification) {
+    val fallbackDistance = stringResource(R.string.island_nav_in_distance, "200 m")
+    val distanceText = remember(notification, fallbackDistance) {
         if (notification == null) return@remember "200 m"
         val title = notification.title
         val text = notification.text
         val pattern = java.util.regex.Pattern.compile("(\\d+(?:\\.\\d+)?)\\s*(?:m|km|ft|mi|miles?|meters?)\\b", java.util.regex.Pattern.CASE_INSENSITIVE)
         val matcher = pattern.matcher("$title $text")
-        if (matcher.find()) matcher.group(0) else "In 200 m"
+        if (matcher.find()) matcher.group(0) else fallbackDistance
     }
 
     Text(
         text = distanceText,
         color = Color(settings.liveActivityColor),
         fontSize = 11.sp,
-        fontWeight = FontWeight.Bold
+        fontWeight = FontWeight.Bold,
+        maxLines = 1
     )
 }
 
@@ -861,7 +899,7 @@ internal fun TimerCollapsedGlyph(notification: IslandNotification?, settings: Sm
     ) {
         Icon(
             imageVector = Icons.Rounded.HourglassBottom,
-            contentDescription = "Timer",
+            contentDescription = stringResource(R.string.utility_timer),
             tint = timerColor,
             modifier = Modifier
                 .size(13.dp)
@@ -898,7 +936,7 @@ internal fun StopwatchCollapsedGlyph(notification: IslandNotification?, settings
     ) {
         Icon(
             imageVector = Icons.Rounded.AvTimer,
-            contentDescription = "Stopwatch",
+            contentDescription = stringResource(R.string.utility_stopwatch),
             tint = stopwatchColor,
             modifier = Modifier
                 .size(14.dp)
@@ -1153,7 +1191,7 @@ fun BluetoothCollapsedRight(
     ) {
         com.agupta07505.smartisland.ui.expanded.SlashableIcon(
             imageVector = com.agupta07505.smartisland.ui.expanded.connectivityIcon(notification?.category),
-            contentDescription = "Connection",
+            contentDescription = stringResource(R.string.island_cd_connection),
             tint = com.agupta07505.smartisland.ui.expanded.connectivityAccent(notification?.category, settings.bluetoothColor),
             slashed = com.agupta07505.smartisland.ui.expanded.isUnpluggedWired(notification?.category),
             modifier = Modifier.size(20.dp)
@@ -1161,7 +1199,7 @@ fun BluetoothCollapsedRight(
     } else if (!settings.showBluetoothBattery || batteryLevel == null) {
         Image(
             painter = painterResource(id = com.agupta07505.smartisland.R.drawable.ic_bluetooth_device),
-            contentDescription = "Bluetooth Device",
+            contentDescription = stringResource(R.string.expanded_bluetooth_device),
             modifier = Modifier
                 .size(20.dp)
                 .clip(CircleShape)
@@ -1201,7 +1239,7 @@ fun BluetoothCollapsedRight(
                     }
                     Icon(
                         imageVector = batteryIcon,
-                        contentDescription = "Battery",
+                        contentDescription = stringResource(R.string.btn_battery),
                         tint = batteryColor,
                         modifier = Modifier.size(13.dp)
                     )
@@ -1222,7 +1260,7 @@ fun BluetoothCollapsedRight(
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.Headphones,
-                        contentDescription = "Earbuds",
+                        contentDescription = stringResource(R.string.island_cd_earbuds),
                         tint = Color(settings.bluetoothColor),
                         modifier = Modifier.size(13.dp)
                     )

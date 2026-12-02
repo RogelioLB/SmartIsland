@@ -14,6 +14,8 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -32,8 +34,10 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.agupta07505.smartisland.R
 import com.agupta07505.smartisland.data.SmartIslandSettings
 import com.agupta07505.smartisland.data.SmartIslandSettingsRepository
 import com.agupta07505.smartisland.ui.glass.Card
@@ -47,6 +51,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun FaceUnlockSection(
     settings: SmartIslandSettings,
@@ -72,7 +77,7 @@ fun FaceUnlockSection(
                     context.contentResolver.openOutputStream(uri, "wt")?.use { it.write(text.toByteArray(Charsets.UTF_8)) } != null
                 }.getOrDefault(false)
             }
-            Toast.makeText(context, if (ok) "Capture saved" else "Saving failed", Toast.LENGTH_LONG).show()
+            Toast.makeText(context, context.getString(if (ok) R.string.about_face_capture_saved else R.string.about_face_saving_failed), Toast.LENGTH_LONG).show()
         }
     }
 
@@ -85,55 +90,58 @@ fun FaceUnlockSection(
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             Text(
-                text = "Face ID unlock",
+                text = stringResource(R.string.about_face_title),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold
             )
             Text(
-                text = "What plays the tick after the scan. \"Face unlock only\" reads the system log through Shizuku and needs the " +
-                    "phone's face-unlock success line plus the unlock itself. Without Shizuku only \"Any unlock\" works.",
+                text = stringResource(R.string.about_face_desc),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             Text(
                 text = lastUnlock?.let {
-                    "Last unlock seen in the log: ${it.type.label}, " +
+                    stringResource(
+                        R.string.about_face_last_unlock,
+                        it.type.label,
                         java.text.DateFormat.getTimeInstance().format(java.util.Date(it.atMillis))
-                } ?: "Last unlock seen in the log: none yet (needs Shizuku and the Face ID event on).",
+                    )
+                } ?: stringResource(R.string.about_face_last_unlock_none),
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.primary
             )
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 FilterChip(
                     selected = mode == FaceUnlockMode.FaceOnly,
                     onClick = { scope.launch { repository.setFaceUnlockMode(FaceUnlockMode.FaceOnly.id) } },
-                    label = { Text("Face unlock only") }
+                    label = { Text(stringResource(R.string.about_face_only)) }
                 )
                 FilterChip(
                     selected = mode == FaceUnlockMode.Any,
                     onClick = { scope.launch { repository.setFaceUnlockMode(FaceUnlockMode.Any.id) } },
-                    label = { Text("Any unlock") }
+                    label = { Text(stringResource(R.string.about_face_any_unlock)) }
                 )
             }
             Text(
-                text = "Capture face unlock log",
+                text = stringResource(R.string.about_face_capture_title),
                 style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.SemiBold
             )
             Text(
-                text = "1. Tap Start. 2. Lock the phone, wake it and unlock with your face (and once with a finger or PIN). " +
-                    "To record an app unlock instead, open a locked app and unlock it with your face. " +
-                    "3. Come back and tap Stop, then save the file and send it in.",
+                text = stringResource(R.string.about_face_capture_steps),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
                 if (!capturing) {
                     Button(
                         enabled = !busy,
                         onClick = {
                             if (!ShizukuManager.hasPermission()) {
-                                status = "Shizuku is not running or not allowed for Smart Island."
+                                status = context.getString(R.string.about_face_shizuku_missing)
                                 return@Button
                             }
                             busy = true
@@ -145,13 +153,16 @@ fun FaceUnlockSection(
                                 if (result.isSuccess) {
                                     capturing = true
                                     captureText = null
-                                    status = "Recording. Unlock with your face now, then come back."
+                                    status = context.getString(R.string.about_face_recording)
                                 } else {
-                                    status = "Could not start: ${result.exceptionOrNull()?.localizedMessage ?: "shell error"}"
+                                    status = context.getString(
+                                        R.string.about_face_could_not_start,
+                                        result.exceptionOrNull()?.localizedMessage ?: context.getString(R.string.about_face_shell_error)
+                                    )
                                 }
                             }
                         }
-                    ) { Text("Start") }
+                    ) { Text(stringResource(R.string.about_face_start)) }
                 } else {
                     Button(
                         enabled = !busy,
@@ -163,7 +174,10 @@ fun FaceUnlockSection(
                                 capturing = false
                                 val dump = result.getOrNull()
                                 if (dump == null) {
-                                    status = "Could not read the log: ${result.exceptionOrNull()?.localizedMessage ?: "shell error"}"
+                                    status = context.getString(
+                                        R.string.about_face_could_not_read_log,
+                                        result.exceptionOrNull()?.localizedMessage ?: context.getString(R.string.about_face_shell_error)
+                                    )
                                     return@launch
                                 }
                                 val lines = FaceUnlockLog.extractCapture(dump)
@@ -190,18 +204,23 @@ fun FaceUnlockSection(
                                         appendLine(if (note == null) line else "$line   <<< $note")
                                     }
                                 }
-                                status = "Captured ${lines.size} lines. Face: " +
-                                    "start ${found[FaceUnlockLogEvent.Start] ?: 0}, success ${found[FaceUnlockLogEvent.Success] ?: 0}, " +
-                                    "failure ${found[FaceUnlockLogEvent.Failure] ?: 0}, ended ${found[FaceUnlockLogEvent.End] ?: 0}. " +
-                                    "Unlocks: $unlockSummary."
+                                status = context.getString(
+                                    R.string.about_face_captured_summary,
+                                    lines.size,
+                                    found[FaceUnlockLogEvent.Start] ?: 0,
+                                    found[FaceUnlockLogEvent.Success] ?: 0,
+                                    found[FaceUnlockLogEvent.Failure] ?: 0,
+                                    found[FaceUnlockLogEvent.End] ?: 0,
+                                    unlockSummary
+                                )
                             }
                         }
-                    ) { Text("Stop") }
+                    ) { Text(stringResource(R.string.about_face_stop)) }
                 }
                 OutlinedButton(
                     enabled = captureText != null && !capturing,
                     onClick = { saveLauncher.launch("smartisland_face_unlock_capture.txt") }
-                ) { Text("Save capture") }
+                ) { Text(stringResource(R.string.about_face_save_capture)) }
             }
             status?.let {
                 Text(
@@ -214,23 +233,24 @@ fun FaceUnlockSection(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun FaceStyleChips(selected: String, onSelect: (String) -> Unit) {
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         FilterChip(
             selected = selected == "square_tick",
             onClick = { onSelect("square_tick") },
-            label = { Text("Expanded") }
+            label = { Text(stringResource(R.string.about_face_style_expanded)) }
         )
         FilterChip(
             selected = selected != "cutout" && selected != "square_tick",
             onClick = { onSelect("square") },
-            label = { Text("Mix") }
+            label = { Text(stringResource(R.string.about_face_style_mix)) }
         )
         FilterChip(
             selected = selected == "cutout",
             onClick = { onSelect("cutout") },
-            label = { Text("Cutout") }
+            label = { Text(stringResource(R.string.about_face_style_cutout)) }
         )
     }
 }

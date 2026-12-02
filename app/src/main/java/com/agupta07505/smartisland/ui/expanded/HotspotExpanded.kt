@@ -31,11 +31,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.agupta07505.smartisland.R
 import com.agupta07505.smartisland.data.SmartIslandSettings
 import com.agupta07505.smartisland.model.IslandNotification
 import com.agupta07505.smartisland.ui.bounceClick
@@ -54,18 +56,19 @@ fun HotspotExpanded(
     val accentColor = Color(settings.hotspotColor)
     val badgeBg = Color(settings.hotspotColor).copy(alpha = 0.2f)
 
-    val deviceCountText = remember(notification.text, notification.title) {
-        val count = HotspotUtil.parseDeviceCount(notification.title, notification.text)
-        "$count connected"
+    val deviceCount = remember(notification.text, notification.title) {
+        HotspotUtil.parseDeviceCount(notification.title, notification.text)
     }
+    val deviceCountText = stringResource(R.string.expanded_hotspot_connected_count, deviceCount)
+    val sharingFallback = stringResource(R.string.expanded_hotspot_sharing_data)
 
     // Strip "Active . 2 device" string from subtitle so it displays clean description
-    val cleanSubtitle = remember(notification.text) {
+    val cleanSubtitle = remember(notification.text, sharingFallback) {
         notification.text
             .replace(Regex("""(?i)active\s*[•·.-]?\s*\d+\s*device.*"""), "")
             .replace(Regex("""(?i)\d+\s*device\s*connected"""), "")
             .trim()
-            .ifBlank { "Sharing mobile data" }
+            .ifBlank { sharingFallback }
     }
 
     // Only the buttons the hotspot notification itself has in the shade (e.g. "Turn off hotspot").
@@ -98,7 +101,7 @@ fun HotspotExpanded(
             ) {
                 Icon(
                     imageVector = Icons.Rounded.WifiTethering,
-                    contentDescription = "Hotspot",
+                    contentDescription = stringResource(R.string.expanded_hotspot_title),
                     tint = Color.White,
                     modifier = Modifier.size(24.dp)
                 )
@@ -106,7 +109,7 @@ fun HotspotExpanded(
 
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = "Mobile Hotspot",
+                    text = stringResource(R.string.expanded_hotspot_title),
                     color = LocalIslandPalette.current.text,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -145,10 +148,11 @@ fun HotspotExpanded(
                             modifier = Modifier.size(12.dp)
                         )
                         Text(
-                            text = "Active",
+                            text = stringResource(R.string.status_active),
                             color = accentColor,
                             fontSize = 11.sp,
-                            fontWeight = FontWeight.Bold
+                            fontWeight = FontWeight.Bold,
+                            maxLines = 1
                         )
                     }
                 }
@@ -175,19 +179,22 @@ fun HotspotExpanded(
             ) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier.weight(1f, fill = false)
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.Devices,
-                        contentDescription = "Devices",
+                        contentDescription = null,
                         tint = accentColor,
                         modifier = Modifier.size(18.dp)
                     )
                     Text(
-                        text = "Connected Devices",
+                        text = stringResource(R.string.expanded_hotspot_connected_devices),
                         color = LocalIslandPalette.current.text,
                         fontSize = 13.sp,
-                        fontWeight = FontWeight.Medium
+                        fontWeight = FontWeight.Medium,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
                     )
                 }
 
@@ -195,7 +202,9 @@ fun HotspotExpanded(
                     text = deviceCountText,
                     color = accentColor,
                     fontSize = 13.sp,
-                    fontWeight = FontWeight.Bold
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 1,
+                    modifier = Modifier.padding(start = 8.dp)
                 )
             }
         }
@@ -209,6 +218,7 @@ fun HotspotExpanded(
             extraActionIntents.forEach { action ->
                 Box(
                     modifier = Modifier
+                        .weight(1f, fill = false)
                         .height(28.dp)
                         .clip(RoundedCornerShape(14.dp))
                         .background(LocalIslandPalette.current.tint(0.2f))
@@ -223,7 +233,9 @@ fun HotspotExpanded(
                         text = action.title,
                         color = LocalIslandPalette.current.text,
                         fontSize = 11.sp,
-                        fontWeight = FontWeight.Medium
+                        fontWeight = FontWeight.Medium,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
                     )
                 }
             }

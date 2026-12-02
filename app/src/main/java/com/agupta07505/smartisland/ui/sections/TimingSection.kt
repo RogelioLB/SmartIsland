@@ -134,7 +134,7 @@ fun TimingSection(
                     min = 0,
                     max = SmartIslandSettings.MAX_TRANSFER_EXPIRY_MINUTES,
                     step = 5,
-                    valueText = ::formatMinutes,
+                    valueText = { m -> if (m.roundToInt() <= 0) neverText else formatMinutes(m) },
                     onCommit = { scope.launch { repository.setTransferExpiryMinutes(it) } }
                 )
             }

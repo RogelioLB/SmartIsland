@@ -46,6 +46,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
+import com.agupta07505.smartisland.R
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -212,7 +215,8 @@ private fun TimerExpandedMiui(
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(14.dp)
+            horizontalArrangement = Arrangement.spacedBy(14.dp),
+            modifier = Modifier.weight(1f, fill = false)
         ) {
             Box(
                 modifier = Modifier
@@ -223,7 +227,7 @@ private fun TimerExpandedMiui(
             ) {
                 Icon(
                     imageVector = Icons.Rounded.HourglassBottom,
-                    contentDescription = "Timer",
+                    contentDescription = stringResource(R.string.expanded_timer_title),
                     tint = timerColor,
                     modifier = Modifier
                         .size(22.dp)
@@ -246,25 +250,28 @@ private fun TimerExpandedMiui(
                 )
                 Spacer(Modifier.height(2.dp))
                 val timerSubtitle = if (remainingSec == 0L && !isPaused) {
-                    "Time's up!"
+                    stringResource(R.string.media_timer_times_up)
                 } else if (isPaused) {
-                    "Paused"
+                    stringResource(R.string.media_paused)
                 } else {
                     val notifTitle = notification?.title.orEmpty()
                     val notifText = notification?.text.orEmpty()
-                    if (notifTitle.isNotBlank() && !notifTitle.equals("Timer", ignoreCase = true) && !notifTitle.matches(ClockOnlyRegex)) {
+                    val localizedTimer = stringResource(R.string.expanded_timer_title)
+                    if (notifTitle.isNotBlank() && !notifTitle.equals("Timer", ignoreCase = true) && !notifTitle.equals(localizedTimer, ignoreCase = true) && !notifTitle.matches(ClockOnlyRegex)) {
                         notifTitle
-                    } else if (notifText.isNotBlank() && !notifText.equals("Timer", ignoreCase = true) && !notifText.matches(ClockOnlyRegex)) {
+                    } else if (notifText.isNotBlank() && !notifText.equals("Timer", ignoreCase = true) && !notifText.equals(localizedTimer, ignoreCase = true) && !notifText.matches(ClockOnlyRegex)) {
                         notifText
                     } else {
-                        "Timer Active"
+                        stringResource(R.string.media_timer_active)
                     }
                 }
                 Text(
                     text = timerSubtitle,
                     color = if (remainingSec == 0L && !isPaused) Color(0xFFEF4444) else timerColor,
                     fontSize = 12.sp,
-                    fontWeight = FontWeight.SemiBold
+                    fontWeight = FontWeight.SemiBold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
                 )
             }
         }
@@ -312,7 +319,7 @@ private fun TimerExpandedMiui(
 
                             Toast.makeText(
                                 context,
-                                "Clock Pause/Resume action unavailable",
+                                context.getString(R.string.media_timer_action_unavailable),
                                 Toast.LENGTH_SHORT
                             ).show()
                         } else {
@@ -338,7 +345,7 @@ private fun TimerExpandedMiui(
                     } else {
                         Icons.Rounded.Pause
                     },
-                    contentDescription = if (isPaused) "Resume" else "Pause",
+                    contentDescription = if (isPaused) stringResource(R.string.media_resume) else stringResource(R.string.media_pause),
                     tint = Color.Black,
                     modifier = Modifier.size(20.dp)
                 )
@@ -365,7 +372,7 @@ private fun TimerExpandedMiui(
             ) {
                 Icon(
                     imageVector = Icons.Rounded.Stop,
-                    contentDescription = "Stop",
+                    contentDescription = stringResource(R.string.media_stop),
                     tint = Color(0xFFEF4444),
                     modifier = Modifier.size(18.dp)
                 )
@@ -504,7 +511,8 @@ private fun TimerExpandedCurrent(
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(14.dp)
+            horizontalArrangement = Arrangement.spacedBy(14.dp),
+            modifier = Modifier.weight(1f, fill = false)
         ) {
             Box(
                 modifier = Modifier
@@ -515,7 +523,7 @@ private fun TimerExpandedCurrent(
             ) {
                 Icon(
                     imageVector = Icons.Rounded.HourglassBottom,
-                    contentDescription = "Timer",
+                    contentDescription = stringResource(R.string.expanded_timer_title),
                     tint = timerColor,
                     modifier = Modifier
                         .size(22.dp)
@@ -538,25 +546,28 @@ private fun TimerExpandedCurrent(
                 )
                 Spacer(Modifier.height(2.dp))
                 val timerSubtitle = if (finished && !isPaused) {
-                    "Time's up!"
+                    stringResource(R.string.media_timer_times_up)
                 } else if (isPaused) {
-                    "Paused"
+                    stringResource(R.string.media_paused)
                 } else {
                     val notifTitle = notification?.title.orEmpty()
                     val notifText = notification?.text.orEmpty()
-                    if (notifTitle.isNotBlank() && !notifTitle.equals("Timer", ignoreCase = true) && !notifTitle.matches(ClockOnlyRegex)) {
+                    val localizedTimer = stringResource(R.string.expanded_timer_title)
+                    if (notifTitle.isNotBlank() && !notifTitle.equals("Timer", ignoreCase = true) && !notifTitle.equals(localizedTimer, ignoreCase = true) && !notifTitle.matches(ClockOnlyRegex)) {
                         notifTitle
-                    } else if (notifText.isNotBlank() && !notifText.equals("Timer", ignoreCase = true) && !notifText.matches(ClockOnlyRegex)) {
+                    } else if (notifText.isNotBlank() && !notifText.equals("Timer", ignoreCase = true) && !notifText.equals(localizedTimer, ignoreCase = true) && !notifText.matches(ClockOnlyRegex)) {
                         notifText
                     } else {
-                        "Timer Active"
+                        stringResource(R.string.media_timer_active)
                     }
                 }
                 Text(
                     text = timerSubtitle,
                     color = if (finished && !isPaused) LocalIslandPalette.current.danger else timerColor,
                     fontSize = 12.sp,
-                    fontWeight = FontWeight.SemiBold
+                    fontWeight = FontWeight.SemiBold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
                 )
             }
         }

@@ -7,6 +7,7 @@
 
 package com.agupta07505.smartisland.ui.sections
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -22,13 +23,16 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.agupta07505.smartisland.R
 
 /** Which orientation profile the Home and Position tabs are editing. */
-enum class OrientationTab(val label: String) {
-    Portrait("Portrait"),
-    Landscape("Landscape")
+enum class OrientationTab(@StringRes val labelRes: Int) {
+    Portrait(R.string.history_orientation_portrait),
+    Landscape(R.string.history_orientation_landscape)
 }
 
 /** Segmented Portrait / Landscape switch shown at the top of the Home and Position tabs. */
@@ -58,11 +62,13 @@ fun OrientationTabs(
                 contentAlignment = Alignment.Center
             ) {
                 Text(
-                    text = tab.label,
+                    text = stringResource(tab.labelRes),
                     style = MaterialTheme.typography.labelLarge,
                     fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
                     color = if (isSelected) MaterialTheme.colorScheme.onSurface
-                    else MaterialTheme.colorScheme.onSurfaceVariant
+                    else MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
                 )
             }
         }

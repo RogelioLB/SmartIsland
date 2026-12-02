@@ -373,7 +373,7 @@ internal fun SecondaryBubbleContent(
             ) {
                 Icon(
                     Icons.Rounded.FlashlightOn,
-                    contentDescription = "Flashlight",
+                    contentDescription = androidx.compose.ui.res.stringResource(com.agupta07505.smartisland.R.string.expanded_flashlight_title),
                     tint = Color(0xFFFACC15),
                     modifier = Modifier.size(12.dp)
                 )

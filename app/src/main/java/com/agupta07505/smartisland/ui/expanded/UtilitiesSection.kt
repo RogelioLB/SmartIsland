@@ -92,6 +92,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -244,8 +245,8 @@ internal fun UtilitiesContainer(settings: SmartIslandSettings, modifier: Modifie
                 modifier = Modifier.align(Alignment.Center),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Text(stringResource(R.string.utilities_title), color = palette.text, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
-                Text(stringResource(R.string.utilities_empty_desc), color = palette.textTertiary, fontSize = 13.sp)
+                Text(stringResource(R.string.utilities_title), color = palette.text, fontSize = 18.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center)
+                Text(stringResource(R.string.utilities_empty_desc), color = palette.textTertiary, fontSize = 13.sp, textAlign = TextAlign.Center)
                 Text(
                     stringResource(R.string.utilities_empty_action),
                     color = palette.accentCyan,
@@ -715,7 +716,15 @@ private fun WidgetTile(widgetId: Int, width: Dp, height: Dp) {
                 .background(palette.text.copy(alpha = 0.10f)),
             contentAlignment = Alignment.Center
         ) {
-            Text(stringResource(R.string.utility_widget_unavailable), color = palette.textTertiary, fontSize = 12.sp)
+            Text(
+                stringResource(R.string.utility_widget_unavailable),
+                color = palette.textTertiary,
+                fontSize = 12.sp,
+                textAlign = TextAlign.Center,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.padding(horizontal = 4.dp)
+            )
         }
         return
     }
@@ -842,7 +851,8 @@ private fun TimerPicker(onPick: (Int) -> Unit, onCancel: () -> Unit) {
                     color = palette.text,
                     fontSize = 13.sp,
                     fontWeight = FontWeight.SemiBold,
-                    maxLines = 1
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
                 )
             }
         }

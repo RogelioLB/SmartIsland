@@ -81,6 +81,7 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.drawable.toBitmap
@@ -256,7 +257,7 @@ fun AppShortcutsSection(
                                 if (enabled && !usageAccess) {
                                     context.safeStartActivity(
                                         Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS),
-                                        "Cannot open Usage access settings on this device."
+                                        context.getString(R.string.shortcuts_usage_settings_unavailable)
                                     )
                                 }
                                 scope.launch { repository.setShowRecentApps(enabled) }
@@ -269,13 +270,13 @@ fun AppShortcutsSection(
                             onClick = {
                                 context.safeStartActivity(
                                     Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS),
-                                    "Cannot open Usage access settings on this device."
+                                    context.getString(R.string.shortcuts_usage_settings_unavailable)
                                 )
                             },
                             shape = RoundedCornerShape(10.dp),
                             modifier = Modifier.fillMaxWidth()
                         ) {
-                            Text("Grant Usage Access Permission", fontWeight = FontWeight.SemiBold)
+                            Text(stringResource(R.string.shortcuts_grant_usage_access), fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center)
                         }
                     }
                 }
@@ -303,7 +304,7 @@ fun AppShortcutsSection(
                             color = MaterialTheme.colorScheme.onSurface
                         )
                         Text(
-                            text = "Up to 8 slots on your island pill. Drag one app onto another in the island to make a folder of up to 4.",
+                            text = stringResource(R.string.shortcuts_pinned_apps_desc),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -355,14 +356,16 @@ fun AppShortcutsSection(
                                 )
                             }
                             Text(
-                                text = "No Apps Pinned Yet",
+                                text = stringResource(R.string.shortcuts_no_apps_pinned),
+                                textAlign = TextAlign.Center,
                                 fontWeight = FontWeight.Bold,
                                 style = MaterialTheme.typography.bodyLarge,
                                 color = MaterialTheme.colorScheme.onSurface
                             )
                             Text(
-                                text = "Tap here to select apps to pin to your island launcher.",
+                                text = stringResource(R.string.shortcuts_no_apps_pinned_desc),
                                 style = MaterialTheme.typography.bodySmall,
+                                textAlign = TextAlign.Center,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
@@ -482,7 +485,7 @@ fun AppShortcutsSection(
                                 ) {
                                     Icon(
                                         imageVector = Icons.Rounded.Close,
-                                        contentDescription = "Remove ${app.label}",
+                                        contentDescription = stringResource(R.string.shortcuts_remove_app, app.label),
                                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                         modifier = Modifier.size(18.dp)
                                     )
@@ -493,7 +496,7 @@ fun AppShortcutsSection(
                                 if (dragOrder.size > 1) {
                                     Icon(
                                         imageVector = Icons.Rounded.DragHandle,
-                                        contentDescription = "Reorder ${app.label}",
+                                        contentDescription = stringResource(R.string.idle_select_drag, app.label),
                                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                         modifier = Modifier
                                             .size(28.dp)
@@ -592,14 +595,14 @@ fun AppShortcutsSection(
                                         ) {
                                             Icon(
                                                 imageVector = Icons.Rounded.Close,
-                                                contentDescription = "Remove ${member.label}",
+                                                contentDescription = stringResource(R.string.shortcuts_remove_app, member.label),
                                                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                                 modifier = Modifier.size(16.dp)
                                             )
                                         }
                                         Icon(
                                             imageVector = Icons.Rounded.DragHandle,
-                                            contentDescription = "Reorder ${member.label}",
+                                            contentDescription = stringResource(R.string.idle_select_drag, member.label),
                                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                             modifier = Modifier
                                                 .size(24.dp)
@@ -672,8 +675,10 @@ fun AppShortcutsSection(
                     )
                     Spacer(Modifier.width(8.dp))
                     Text(
-                        text = if (pinnedApps.size < 8) "Select / Add Pinned Apps" else "Manage Pinned Apps",
-                        fontWeight = FontWeight.SemiBold
+                        text = if (pinnedApps.size < 8) stringResource(R.string.shortcuts_add_pinned_apps) else stringResource(R.string.shortcuts_manage_pinned_apps),
+                        fontWeight = FontWeight.SemiBold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
                     )
                 }
             }

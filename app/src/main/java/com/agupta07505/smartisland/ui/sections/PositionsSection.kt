@@ -53,6 +53,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.agupta07505.smartisland.R
@@ -150,7 +151,9 @@ fun PositionsSection(
                         text = stringResource(R.string.preset_compact_pill),
                         style = MaterialTheme.typography.bodyMedium,
                         fontWeight = if (!isNotch) FontWeight.Bold else FontWeight.Medium,
-                        color = if (!isNotch) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant
+                        color = if (!isNotch) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
                     )
                 }
             }
@@ -192,16 +195,18 @@ fun PositionsSection(
                         text = stringResource(R.string.notch_mode_card_title),
                         style = MaterialTheme.typography.bodyMedium,
                         fontWeight = if (isNotch) FontWeight.Bold else FontWeight.Medium,
-                        color = if (isNotch) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant
+                        color = if (isNotch) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
                     )
                 }
             }
         }
 
         CollapsibleCard(
-            title = "Quick presets",
+            title = stringResource(R.string.gest_quick_presets_title),
             stateKey = "pos_presets_${if (settings.enableNotchMode) "notch" else "pill"}",
-            summary = "One-tap layouts for common camera cutouts",
+            summary = stringResource(R.string.gest_quick_presets_summary),
             initiallyExpanded = false,
             framed = false
         ) {
@@ -228,7 +233,10 @@ fun PositionsSection(
                         style = MaterialTheme.typography.labelSmall,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        letterSpacing = 0.8.sp
+                        letterSpacing = 0.8.sp,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f).padding(end = 8.dp)
                     )
                     Text(
                         text = "${screenWidthDp.toInt()} dp",
@@ -402,18 +410,18 @@ fun PositionsSection(
         }
 
         CollapsibleCard(
-            title = "Exempt apps",
+            title = stringResource(R.string.gest_exempt_apps_title),
             stateKey = "pos_exempt_apps",
-            summary = "Apps that switch the island totally off in portrait",
+            summary = stringResource(R.string.gest_exempt_apps_summary),
             initiallyExpanded = false
         ) {
             ExemptAppsCard(settings = settings, repository = repository, landscape = false)
         }
 
         CollapsibleCard(
-            title = "Size and position",
+            title = stringResource(R.string.gest_size_position_title),
             stateKey = "pos_tuning_${if (settings.enableNotchMode) "notch" else "pill"}",
-            summary = "Width, height, offsets and corner radius",
+            summary = stringResource(R.string.gest_size_position_summary),
             initiallyExpanded = false,
             framed = false
         ) {
@@ -641,9 +649,9 @@ fun PositionsSection(
         }
 
         CollapsibleCard(
-            title = "Shadow",
+            title = stringResource(R.string.gest_shadow_title),
             stateKey = "pos_look_${if (settings.enableNotchMode) "notch" else "pill"}",
-            summary = "Drop shadow under the island (opacity and colour are in Colors)",
+            summary = stringResource(R.string.gest_shadow_summary),
             initiallyExpanded = false,
             framed = false
         ) {
@@ -807,7 +815,7 @@ internal fun PresetChipItem(
             if (isSelected) {
                 Icon(
                     imageVector = Icons.Rounded.CheckCircle,
-                    contentDescription = "Active",
+                    contentDescription = stringResource(R.string.status_active),
                     tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.size(16.dp)
                 )

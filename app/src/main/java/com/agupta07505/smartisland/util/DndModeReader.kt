@@ -10,6 +10,7 @@ package com.agupta07505.smartisland.util
 import android.app.AutomaticZenRule
 import android.app.NotificationManager
 import android.content.Context
+import android.media.AudioManager
 import android.service.notification.Condition
 import android.os.Build
 import com.agupta07505.smartisland.model.DndModes
@@ -25,7 +26,16 @@ object DndModeReader {
         val filter = runCatching { nm.currentInterruptionFilter }.getOrDefault(DndModes.FILTER_UNKNOWN)
         val rule = activeRule(nm)
         if (rule != null) return rule.copy(filter = if (DndModes.filterActive(filter)) filter else 0)
-        return DndModes.fromFilter(filter)
+        val dnd = DndModes.fromFilter(filter)
+        if (dnd.active) return dnd
+        // No Do Not Disturb: the ringer's silent / vibrate mode (what the volume keys and the silent toggle switch).
+        val ringer = runCatching {
+            (context.getSystemService(Context.AUDIO_SERVICE) as? AudioManager)?.ringerMode
+        }.getOrNull()
+        return DndModes.fromRinger(
+            silent = ringer == AudioManager.RINGER_MODE_SILENT,
+            vibrate = ringer == AudioManager.RINGER_MODE_VIBRATE
+        )
     }
 
     private fun activeRule(nm: NotificationManager): ModeStatus? {

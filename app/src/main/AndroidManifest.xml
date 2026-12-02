@@ -25,6 +25,11 @@
     <uses-permission
         android:name="android.permission.RECEIVE_SENSITIVE_NOTIFICATIONS"
         tools:ignore="ProtectedPermissions" />
+    <!-- Never granted by the install dialog: granted once over adb. Lets the island switch its own accessibility
+         service off while a banking app is open and back on afterwards (BankAppPause); no other entry is touched. -->
+    <uses-permission
+        android:name="android.permission.WRITE_SECURE_SETTINGS"
+        tools:ignore="ProtectedPermissions" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.VIBRATE" />
     <!-- Brightness slider on the Utilities page: writing the screen brightness needs this special permission (granted in system settings). -->

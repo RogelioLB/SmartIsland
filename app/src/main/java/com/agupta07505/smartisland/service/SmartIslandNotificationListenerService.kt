@@ -43,6 +43,7 @@ import android.service.notification.NotificationListenerService
 import android.service.notification.NotificationListenerService.RankingMap
 import android.service.notification.StatusBarNotification
 import androidx.core.graphics.drawable.toBitmap
+import com.agupta07505.smartisland.R
 import com.agupta07505.smartisland.data.INotificationHistoryRepository
 import com.agupta07505.smartisland.data.INotificationRepository
 import com.agupta07505.smartisland.data.NotificationHistoryEntry
@@ -86,6 +87,27 @@ class SmartIslandNotificationListenerService : NotificationListenerService() {
     private val cooldownReleaseJobs = ConcurrentHashMap<String, Job>()
     @Volatile private var lastSoundPlayedTimeMs = 0L
     @Volatile private var lastAutoExpandTimeMs = 0L
+    @Volatile private var lastOverlayRecoveryAttemptMs = 0L
+
+    private fun requestOverlayRecoveryIfNeeded() {
+        val now = SystemClock.elapsedRealtime()
+        if (now - lastOverlayRecoveryAttemptMs < OVERLAY_RECOVERY_COOLDOWN_MS) return
+        lastOverlayRecoveryAttemptMs = now
+        com.agupta07505.smartisland.util.AppLogRecorder.w(
+            "ListenerLifecycle",
+            "Overlay is not active while island is enabled; requesting recovery and preserving system notifications"
+        )
+        com.agupta07505.smartisland.util.SystemServiceRecovery.requestRecovery(this)
+    }
+
+    private fun canSafelyHideFromShade(settings: SmartIslandSettings = currentSettings): Boolean {
+        if (!settings.enabled || !settings.hideFromNotificationShade) return false
+        if (!SmartIslandOverlayService.isOverlayActive) {
+            requestOverlayRecoveryIfNeeded()
+            return false
+        }
+        return true
+    }
 
     private val viewButtonReceiver = object : android.content.BroadcastReceiver() {
         override fun onReceive(context: android.content.Context, intent: android.content.Intent) {
@@ -313,8 +335,8 @@ class SmartIslandNotificationListenerService : NotificationListenerService() {
                         IslandNotification(
                             key = VOIP_CARD_KEY,
                             packageName = packageName,
-                            appName = "Voice call",
-                            title = "Call in progress",
+                            appName = getString(R.string.svc_voice_call),
+                            title = getString(R.string.svc_call_in_progress),
                             text = "",
                             timeMillis = com.agupta07505.smartisland.util.VoipCallSignal.sinceMillis
                                 .takeIf { it > 0 } ?: System.currentTimeMillis(),
@@ -503,6 +525,10 @@ class SmartIslandNotificationListenerService : NotificationListenerService() {
         if (sbn.packageName == packageName) return@runCatchingLogged
         scheduleCountRefresh()
 
+        if (currentSettings.enabled && !SmartIslandOverlayService.isOverlayActive) {
+            requestOverlayRecoveryIfNeeded()
+        }
+
         val notification = sbn.notification
         callPostGuard.notePosted(sbn.key, sbn.postTime)
         tracePost(sbn, rankingMap)
@@ -511,8 +537,7 @@ class SmartIslandNotificationListenerService : NotificationListenerService() {
         val isGroupSummary = (notification.flags and android.app.Notification.FLAG_GROUP_SUMMARY) != 0 &&
             !com.agupta07505.smartisland.util.NotificationFilter.isCallNotification(notification)
         if (isGroupSummary) {
-            if (currentSettings.enabled &&
-                currentSettings.hideFromNotificationShade &&
+            if (canSafelyHideFromShade() &&
                 sbn.packageName !in currentSettings.disabledNotificationPackages &&
                 com.agupta07505.smartisland.util.NotificationFilter.isThirdPartyApp(
                     sbn.packageName,
@@ -522,16 +547,15 @@ class SmartIslandNotificationListenerService : NotificationListenerService() {
                 android.util.Log.d(TAG, "Cancelling group summary from system shade: ${sbn.key} pkg=${sbn.packageName}")
                 suppressSystemNotification(sbn.key)
             }
-            traceStage(sbn, "DROPPED", "stage=group-summary shadeCancel=${currentSettings.hideFromNotificationShade}")
+            traceStage(sbn, "DROPPED", "stage=group-summary shadeCancel=${canSafelyHideFromShade()}")
             pendingRemovals.remove(sbn.key)?.cancel()
             return@runCatchingLogged
         }
 
         // Suppress from the shade synchronously, before the coroutine is scheduled, so the notification never appears
-        // there.
+        // there. Never cancel if the overlay is not actually active, otherwise notifications are lost completely.
         try {
-            if (currentSettings.enabled &&
-                currentSettings.hideFromNotificationShade &&
+            if (canSafelyHideFromShade() &&
                 !shouldSuppressFromIsland(sbn, rankingMap)
             ) {
                 val modeQuick = notification.toIslandMode(
@@ -698,6 +722,8 @@ class SmartIslandNotificationListenerService : NotificationListenerService() {
     override fun onListenerConnected() {
         super.onListenerConnected()
         isSystemConnected = true
+        // Keeps running while the island's accessibility service is paused for a banking app, and turns it back on.
+        com.agupta07505.smartisland.util.BankAppPause.startWatching(this, serviceScope)
         scheduleCountRefresh()
         com.agupta07505.smartisland.util.AppLogRecorder.i(
             "ListenerLifecycle",
@@ -755,7 +781,7 @@ class SmartIslandNotificationListenerService : NotificationListenerService() {
             if (!isPersistentIslandMode(mode) && !isLoudNotification) {
                 return@forEach
             }
-            if (settings.hideFromNotificationShade &&
+            if (canSafelyHideFromShade(settings) &&
                 shouldHideFromShade(sbn.notification, mode, sbn.packageName)
             ) {
                 suppressSystemNotification(sbn.key)
@@ -813,6 +839,7 @@ class SmartIslandNotificationListenerService : NotificationListenerService() {
     }
 
     override fun onListenerDisconnected() {
+        com.agupta07505.smartisland.util.BankAppPause.stopWatching()
         isSystemConnected = false
         com.agupta07505.smartisland.util.NotificationCountTracker.clear()
         mediaWatcher?.stop()
@@ -1003,7 +1030,7 @@ class SmartIslandNotificationListenerService : NotificationListenerService() {
 
         val shouldIslandOnly = shouldBeIslandOnly(notification, mode)
 
-        val removedFromShade = settings.hideFromNotificationShade &&
+        val removedFromShade = canSafelyHideFromShade(settings) &&
             shouldIslandOnly &&
             shouldHideFromShade(notification, mode, sbn.packageName)
         if (removedFromShade) {
@@ -1471,14 +1498,14 @@ class SmartIslandNotificationListenerService : NotificationListenerService() {
             ?: extras.getCharSequence(Notification.EXTRA_TITLE)?.toString()
             ?: extras.getCharSequence(Notification.EXTRA_SUB_TEXT)?.toString()
             ?: (if (mode == IslandMode.IncomingCall) CallStyleExtras.callerName(notification) else null)
-            ?: (if (mode == IslandMode.Stopwatch) "Stopwatch" else if (mode == IslandMode.Timer) "Timer" else "")
+            ?: (if (mode == IslandMode.Stopwatch) getString(R.string.expanded_stopwatch_title) else if (mode == IslandMode.Timer) getString(R.string.expanded_timer_title) else "")
         val notifText = mediaInfo?.artist?.takeIf { it.isNotBlank() }
             ?: extras.getCharSequence(Notification.EXTRA_TEXT)?.toString()
             ?: extras.getCharSequence(Notification.EXTRA_BIG_TEXT)?.toString()
             ?: extras.getCharSequence(Notification.EXTRA_SUB_TEXT)?.toString()
             ?: extras.getCharSequence(Notification.EXTRA_INFO_TEXT)?.toString()
             ?: notification.tickerText?.toString()
-            ?: (if (mode == IslandMode.Stopwatch) "Running" else if (mode == IslandMode.Timer) "Running" else "")
+            ?: (if (mode == IslandMode.Stopwatch) getString(R.string.svc_running) else if (mode == IslandMode.Timer) getString(R.string.svc_running) else "")
 
         // Transfer cards: score the notification once for state, speed/ETA text and a progress
         // value when the app has no real progress bar (Android 16 progress style, text-only apps).
@@ -1979,7 +2006,7 @@ class SmartIslandNotificationListenerService : NotificationListenerService() {
     }
 
     private fun suppressSystemNotification(key: String) {
-        if (!currentSettings.enabled || !currentSettings.hideFromNotificationShade) return
+        if (!canSafelyHideFromShade()) return
         val activeSbn = runCatchingLogged(TAG, "Failed to get active notifications for key lookup") {
             activeNotifications.find { it.key == key }
         }
@@ -2001,9 +2028,7 @@ class SmartIslandNotificationListenerService : NotificationListenerService() {
             runSuspendCatchingLogged(TAG, "Notification suppression retries failed") {
                 repeat(3) { attempt ->
                     delay(100L * (attempt + 1)) // 100, 200, 300ms
-                    if (!currentSettings.enabled ||
-                        !currentSettings.hideFromNotificationShade
-                    ) {
+                    if (!canSafelyHideFromShade()) {
                         clearSuppressed(key)
                         return@runSuspendCatchingLogged
                     }
@@ -2392,6 +2417,7 @@ class SmartIslandNotificationListenerService : NotificationListenerService() {
         private const val MAX_SUPPRESSED_KEYS = 100
         private const val SUPPRESSED_KEY_TTL_MS = 10 * 60 * 1000L
         private const val INITIAL_SUPPRESSION_WINDOW_MS = 1500L
+        private const val OVERLAY_RECOVERY_COOLDOWN_MS = 30_000L
         private const val REPLY_GRACE_MS = 6000L
         private const val SOUND_DEBOUNCE_MS = 1200L
         private const val AUTO_EXPAND_DEBOUNCE_MS = 1500L

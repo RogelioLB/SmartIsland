@@ -480,9 +480,8 @@ class SmartIslandSettingsRepository(private val context: Context) {
                 transferExpiryMinutes = (prefs[Keys.TransferExpiryMinutes] ?: defaults.transferExpiryMinutes)
                     .coerceIn(0, SmartIslandSettings.MAX_TRANSFER_EXPIRY_MINUTES),
                 idleWidgetsEnabled = prefs[Keys.IdleWidgetsEnabled] ?: defaults.idleWidgetsEnabled,
-                // Installs from before the per-orientation switch start landscape from the one they had.
                 idleWidgetsEnabledLandscape = prefs[Keys.IdleWidgetsEnabledLandscape]
-                    ?: prefs[Keys.IdleWidgetsEnabled] ?: defaults.idleWidgetsEnabledLandscape,
+                    ?: defaults.idleWidgetsEnabledLandscape,
                 idleOffAfterTapClose = prefs[Keys.IdleOffAfterTapClose] ?: defaults.idleOffAfterTapClose,
                 idleOffAfterTapCloseLandscape = prefs[Keys.IdleOffAfterTapCloseLandscape] ?: defaults.idleOffAfterTapCloseLandscape,
                 idleOffAfterLongPress = prefs[Keys.IdleOffAfterLongPress] ?: defaults.idleOffAfterLongPress,

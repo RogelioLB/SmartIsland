@@ -32,6 +32,8 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import com.agupta07505.smartisland.R
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.agupta07505.smartisland.data.INotificationRepository
@@ -79,25 +81,22 @@ fun LandscapeLabSection(notificationRepository: INotificationRepository?) {
     ) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(
-                text = "Landscape Lab",
+                text = stringResource(R.string.perms_lab_title),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onSurface
             )
             Text(
-                text = "Plays every landscape animation on the real island: card arrives, expand, second and third app " +
-                    "(both merge styles), sibling picker, call, popup, exit, interrupted exit and the idle circle tap. " +
-                    "Rotation, camera and positions are simulated, so you can watch normal and reverse landscape without " +
-                    "turning the phone. Turn the phone to landscape and keep this tab open. Your settings are not changed.",
+                text = stringResource(R.string.perms_lab_desc),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
 
-            ChipRow("Rotation", rotationName == "ALL", { rotationName = "ALL" }, LabRotation.entries.map { it.name to it.label },
+            ChipRow(stringResource(R.string.perms_lab_rotation), rotationName == "ALL", { rotationName = "ALL" }, LabRotation.entries.map { it.name to it.label },
                 rotationName) { rotationName = it }
-            ChipRow("Idle circle", idleName == "ALL", { idleName = "ALL" }, LabIdle.entries.map { it.name to it.label },
+            ChipRow(stringResource(R.string.perms_lab_idle_circle), idleName == "ALL", { idleName = "ALL" }, LabIdle.entries.map { it.name to it.label },
                 idleName) { idleName = it }
-            ChipRow("Pill with a card", pillName == "ALL", { pillName = "ALL" }, LabPill.entries.map { it.name to it.label },
+            ChipRow(stringResource(R.string.perms_lab_pill_with_card), pillName == "ALL", { pillName = "ALL" }, LabPill.entries.map { it.name to it.label },
                 pillName) { pillName = it }
 
             Row(
@@ -106,7 +105,7 @@ fun LandscapeLabSection(notificationRepository: INotificationRepository?) {
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "Quick run (entry, expand, exit only)",
+                    text = stringResource(R.string.perms_lab_quick_run),
                     style = MaterialTheme.typography.bodyMedium,
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onSurface,
@@ -119,10 +118,10 @@ fun LandscapeLabSection(notificationRepository: INotificationRepository?) {
                 val shown = progress.stage
                 Text(
                     text = when {
-                        progress.waitingForLandscape || !landscape -> "Waiting for landscape. Turn the phone."
+                        progress.waitingForLandscape || !landscape -> stringResource(R.string.perms_lab_waiting_landscape)
                         shown != null -> "${progress.stageIndex + 1} / ${progress.stageCount}: ${shown.rotation.label}, " +
                             "${shown.idle.label.lowercase()}, ${shown.pill.label.lowercase()}"
-                        else -> "Starting"
+                        else -> stringResource(R.string.perms_lab_starting)
                     },
                     style = MaterialTheme.typography.bodyMedium,
                     fontWeight = FontWeight.SemiBold,
@@ -142,16 +141,18 @@ fun LandscapeLabSection(notificationRepository: INotificationRepository?) {
                     )
                 }
                 OutlinedButton(onClick = { LandscapeDemo.stop(notificationRepository) }, modifier = Modifier.fillMaxWidth()) {
-                    Text("Stop")
+                    Text(stringResource(R.string.perms_lab_stop))
                 }
             } else {
                 Text(
                     text = when {
-                        notificationRepository == null -> "The island is not ready yet. Open the app again."
-                        stages.isEmpty() -> "Nothing selected."
-                        progress.finished -> "Done. ${stages.size} layouts played."
-                        else -> "${stages.size} layout${if (stages.size == 1) "" else "s"}, about " +
-                            "${totalSeconds / 60} min ${totalSeconds % 60} s."
+                        notificationRepository == null -> stringResource(R.string.perms_island_not_ready)
+                        stages.isEmpty() -> stringResource(R.string.perms_lab_nothing_selected)
+                        progress.finished -> stringResource(R.string.perms_lab_done_played, stages.size)
+                        else -> stringResource(
+                            if (stages.size == 1) R.string.perms_lab_layouts_one else R.string.perms_lab_layouts_other,
+                            stages.size, (totalSeconds / 60).toInt(), (totalSeconds % 60).toInt()
+                        )
                     },
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -161,7 +162,7 @@ fun LandscapeLabSection(notificationRepository: INotificationRepository?) {
                     enabled = notificationRepository != null && stages.isNotEmpty(),
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    Text(if (landscape) "Play" else "Play (starts when you turn to landscape)")
+                    Text(stringResource(if (landscape) R.string.perms_lab_play else R.string.perms_lab_play_waiting))
                 }
             }
         }
@@ -187,7 +188,7 @@ private fun ChipRow(
             modifier = Modifier.horizontalScroll(rememberScrollState()),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            FilterChip(selected = allSelected, onClick = onAll, label = { Text("All") })
+            FilterChip(selected = allSelected, onClick = onAll, label = { Text(stringResource(R.string.perms_lab_all)) })
             options.forEach { (name, label) ->
                 FilterChip(selected = !allSelected && selected == name, onClick = { onPick(name) }, label = { Text(label) })
             }

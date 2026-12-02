@@ -129,6 +129,10 @@ class IdleWidgetData internal constructor() {
     var mode by mutableStateOf(ModeStatus.Off)
         internal set
 
+    /** Bluetooth on / off and the devices connected to it. */
+    var bluetooth by mutableStateOf(BluetoothStatus.Off)
+        internal set
+
     companion object {
         const val NO_TEMPERATURE = Int.MIN_VALUE
     }
@@ -156,6 +160,36 @@ fun rememberIdleWidgetData(
     val wantsWeather = active && allowNetwork && (IdleWidgetKind.Weather in kinds || wantsWind)
     val wantsNotifications = active && IdleWidgetKind.Notifications in kinds
     val wantsMode = active && IdleWidgetKind.Modes in kinds
+    val wantsBluetooth = active && IdleWidgetKind.Bluetooth in kinds
+
+    // Bluetooth: the adapter and connections announce their changes; a slow check backs the broadcasts up.
+    DisposableEffect(context, wantsBluetooth) {
+        if (!wantsBluetooth) {
+            data.bluetooth = BluetoothStatus.Off
+            return@DisposableEffect onDispose { }
+        }
+        val receiver = object : BroadcastReceiver() {
+            override fun onReceive(c: Context?, intent: Intent?) {
+                data.bluetooth = BluetoothStatusReader.read(context)
+            }
+        }
+        val filter = IntentFilter().apply {
+            addAction(android.bluetooth.BluetoothAdapter.ACTION_STATE_CHANGED)
+            addAction(android.bluetooth.BluetoothDevice.ACTION_ACL_CONNECTED)
+            addAction(android.bluetooth.BluetoothDevice.ACTION_ACL_DISCONNECTED)
+        }
+        ContextCompat.registerReceiver(context, receiver, filter, ContextCompat.RECEIVER_NOT_EXPORTED)
+        data.bluetooth = BluetoothStatusReader.read(context)
+        onDispose { runCatching { context.unregisterReceiver(receiver) } }
+    }
+    LaunchedEffect(wantsBluetooth) {
+        if (!wantsBluetooth) return@LaunchedEffect
+        while (true) {
+            delay(MODE_POLL_MS)
+            val now = withContext(Dispatchers.Default) { BluetoothStatusReader.read(context) }
+            if (now != data.bluetooth) data.bluetooth = now
+        }
+    }
 
     LaunchedEffect(wantsNotifications) {
         if (!wantsNotifications) {
@@ -180,6 +214,8 @@ fun rememberIdleWidgetData(
         val filter = IntentFilter().apply {
             addAction(NotificationManager.ACTION_INTERRUPTION_FILTER_CHANGED)
             addAction(NotificationManager.ACTION_NOTIFICATION_POLICY_CHANGED)
+            // The ringer's silent / vibrate mode is shown by the same widget.
+            addAction(android.media.AudioManager.RINGER_MODE_CHANGED_ACTION)
         }
         ContextCompat.registerReceiver(context, receiver, filter, ContextCompat.RECEIVER_NOT_EXPORTED)
         data.mode = DndModeReader.read(context)

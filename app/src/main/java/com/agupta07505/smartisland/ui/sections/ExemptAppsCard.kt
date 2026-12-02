@@ -10,6 +10,8 @@ package com.agupta07505.smartisland.ui.sections
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -35,6 +37,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import com.agupta07505.smartisland.R
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -50,6 +54,7 @@ import kotlinx.coroutines.withContext
  * Exempt apps: while one of the chosen apps is in the foreground the island is totally off (no pill, no widgets, no
  * cards).
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun ExemptAppsCard(
     settings: SmartIslandSettings,
@@ -68,16 +73,12 @@ fun ExemptAppsCard(
 
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(
-            text = if (landscape) {
-                "The island is totally off in landscape while any of these apps is open."
-            } else {
-                "While any of these apps is open the island is either off (hidden, no popups, no gestures) or static (the collapsed island stays in place, but does nothing)."
-            },
+            text = stringResource(if (landscape) R.string.perms_exempt_desc_landscape else R.string.perms_exempt_desc_portrait),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
         if (exempt.isEmpty()) {
-            Text("No app selected.", style = MaterialTheme.typography.bodyMedium)
+            Text(stringResource(R.string.perms_exempt_none), style = MaterialTheme.typography.bodyMedium)
         } else {
             exempt.sortedBy { (labels[it] ?: it).lowercase() }.forEach { pkg ->
                 Row(
@@ -94,26 +95,26 @@ fun ExemptAppsCard(
                             )
                         }
                     }
-                    TextButton(onClick = { scope.launch { repository.setIslandExemptApp(landscape, pkg, false) } }) { Text("Remove") }
+                    TextButton(onClick = { scope.launch { repository.setIslandExemptApp(landscape, pkg, false) } }) { Text(stringResource(R.string.perms_exempt_remove)) }
                 }
                 if (!landscape) {
                     val isStatic = pkg in staticApps
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         FilterChip(
                             selected = !isStatic,
                             onClick = { scope.launch { repository.setIslandExemptStatic(pkg, false) } },
-                            label = { Text("Island off") }
+                            label = { Text(stringResource(R.string.perms_exempt_island_off)) }
                         )
                         FilterChip(
                             selected = isStatic,
                             onClick = { scope.launch { repository.setIslandExemptStatic(pkg, true) } },
-                            label = { Text("Static island") }
+                            label = { Text(stringResource(R.string.perms_exempt_static_island)) }
                         )
                     }
                 }
             }
         }
-        OutlinedButton(onClick = { picking = true }) { Text("Select apps") }
+        OutlinedButton(onClick = { picking = true }) { Text(stringResource(R.string.perms_exempt_select_apps)) }
     }
 
     if (picking) {
@@ -124,14 +125,14 @@ fun ExemptAppsCard(
         }
         AlertDialog(
             onDismissRequest = { picking = false },
-            title = { Text(if (landscape) "Exempt apps (landscape)" else "Exempt apps (portrait)") },
+            title = { Text(stringResource(if (landscape) R.string.perms_exempt_title_landscape else R.string.perms_exempt_title_portrait)) },
             text = {
                 Column {
                     OutlinedTextField(
                         value = query,
                         onValueChange = { query = it },
                         singleLine = true,
-                        placeholder = { Text("Search apps") },
+                        placeholder = { Text(stringResource(R.string.perms_exempt_search_apps)) },
                         modifier = Modifier.fillMaxWidth()
                     )
                     LazyColumn(modifier = Modifier.heightIn(max = 360.dp).padding(top = 8.dp)) {
@@ -148,13 +149,13 @@ fun ExemptAppsCard(
                                     checked = checked,
                                     onCheckedChange = { scope.launch { repository.setIslandExemptApp(landscape, app.packageName, it) } }
                                 )
-                                Text(app.label, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                Text(app.label, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
                             }
                         }
                     }
                 }
             },
-            confirmButton = { TextButton(onClick = { picking = false }) { Text("Done", fontWeight = FontWeight.Bold) } }
+            confirmButton = { TextButton(onClick = { picking = false }) { Text(stringResource(R.string.perms_exempt_done), fontWeight = FontWeight.Bold) } }
         )
     }
 }

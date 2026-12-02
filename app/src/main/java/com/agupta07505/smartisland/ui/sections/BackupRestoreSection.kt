@@ -110,7 +110,7 @@ fun BackupRestoreSection(
                 withContext(Dispatchers.Main) {
                     Toast.makeText(
                         context,
-                        context.getString(R.string.toast_backup_export_failed, e.localizedMessage ?: "IO Error"),
+                        context.getString(R.string.toast_backup_export_failed, e.localizedMessage ?: context.getString(R.string.updates_io_error)),
                         Toast.LENGTH_LONG
                     ).show()
                 }
@@ -151,7 +151,7 @@ fun BackupRestoreSection(
                 withContext(Dispatchers.Main) {
                     Toast.makeText(
                         context,
-                        context.getString(R.string.toast_backup_restore_failed, e.localizedMessage ?: "Read Error"),
+                        context.getString(R.string.toast_backup_restore_failed, e.localizedMessage ?: context.getString(R.string.updates_read_error)),
                         Toast.LENGTH_LONG
                     ).show()
                 }
@@ -455,7 +455,7 @@ fun BackupRestoreSection(
         val metadata = pendingRestoreMetadata
         val dateStr = metadata?.let {
             SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.getDefault()).format(Date(it.timestamp))
-        } ?: "Unknown"
+        } ?: stringResource(R.string.updates_unknown)
 
         AlertDialog(
             onDismissRequest = {

@@ -178,9 +178,9 @@ fun EventTogglesSection(
 
             val onCount = events.count { isOn(it) }
             CollapsibleCard(
-                title = group,
+                title = if (com.agupta07505.smartisland.ui.eventGroupRes(group) != 0) androidx.compose.ui.res.stringResource(com.agupta07505.smartisland.ui.eventGroupRes(group)) else group,
                 stateKey = "events_${if (landscape) "land" else "port"}_$group",
-                summary = "$onCount of ${events.size} on",
+                summary = stringResource(R.string.notif_events_on_count, onCount, events.size),
                 icon = iconFor(events.first()),
                 initiallyExpanded = groupIndex == 0,
                 searchKeyPrefix = "event.$group.",
@@ -226,7 +226,7 @@ fun EventTogglesSection(
                         ) {
                             rowEvents.forEach { event ->
                                 EventTile(
-                                    title = event.shortLabel,
+                                    title = androidx.compose.ui.res.stringResource(com.agupta07505.smartisland.ui.eventShortLabelRes(event)),
                                     icon = iconFor(event),
                                     checked = isOn(event),
                                     autoExpand = if (event.canSwitchAutoExpand) settings.isEventAutoExpand(event.id) else null,
@@ -259,17 +259,17 @@ fun EventTogglesSection(
                         val needsLocation = event == IslandEvent.WIFI && !locationGranted
                         val needsLocationSwitch = event == IslandEvent.WIFI && locationGranted && !locationOn
                         val note = when {
-                            needsLocation -> "Wi-Fi: grant location permission to show the network name"
-                            needsLocationSwitch -> "Wi-Fi: turn on location services to show the network name"
-                            event == IslandEvent.VPN && !settings.allowNetworkChecks -> "VPN: location needs network checks turned on"
+                            needsLocation -> stringResource(R.string.notif_wifi_needs_location_permission)
+                            needsLocationSwitch -> stringResource(R.string.notif_wifi_needs_location_on)
+                            event == IslandEvent.VPN && !settings.allowNetworkChecks -> stringResource(R.string.notif_vpn_needs_network_checks)
                             else -> null
                         }
                         if (note != null) {
                             EventNote(
                                 text = note,
                                 actionLabel = when {
-                                    needsLocation -> "Grant"
-                                    needsLocationSwitch -> "Turn on"
+                                    needsLocation -> stringResource(R.string.btn_grant)
+                                    needsLocationSwitch -> stringResource(R.string.notif_turn_on)
                                     else -> null
                                 },
                                 onAction = {
@@ -363,7 +363,7 @@ private fun EventTile(
             ) {
                 Icon(
                     imageVector = Icons.Rounded.Settings,
-                    contentDescription = "$title settings",
+                    contentDescription = stringResource(R.string.notif_event_settings_desc, title),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = if (checked) 0.85f else 0.55f),
                     modifier = Modifier.size(16.dp)
                 )
@@ -415,7 +415,7 @@ private fun EventNote(
             modifier = Modifier.weight(1f)
         )
         if (actionLabel != null) {
-            TextButton(onClick = onAction) { Text(actionLabel) }
+            TextButton(onClick = onAction) { Text(actionLabel, maxLines = 1) }
         }
     }
 }

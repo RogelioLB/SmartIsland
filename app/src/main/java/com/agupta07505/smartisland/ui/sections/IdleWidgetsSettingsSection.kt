@@ -424,6 +424,7 @@ private fun WidgetSelectorDialog(
             ) {
                 Text(
                     text = stringResource(R.string.idle_select_dialog_title),
+                    modifier = Modifier.weight(1f).padding(end = 8.dp),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onSurface
@@ -713,6 +714,7 @@ private fun TimerSlider(
         ) {
             Text(
                 text = title,
+                modifier = Modifier.weight(1f).padding(end = 8.dp),
                 style = MaterialTheme.typography.labelLarge,
                 fontWeight = FontWeight.SemiBold,
                 color = MaterialTheme.colorScheme.onSurface

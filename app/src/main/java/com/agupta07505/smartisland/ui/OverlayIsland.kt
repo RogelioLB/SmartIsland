@@ -97,13 +97,14 @@ fun OverlayIsland(
     }
 
     val isContentRedacted = isLocked && settings.lockScreenPrivacy == "AppIconOnly"
-    val processedNotifications = remember(notifications, isContentRedacted) {
+    val contentsHiddenText = androidx.compose.ui.res.stringResource(com.agupta07505.smartisland.R.string.island_contents_hidden)
+    val processedNotifications = remember(notifications, isContentRedacted, contentsHiddenText) {
         if (isContentRedacted) {
             notifications.map { notif ->
                 if (notif.mode == com.agupta07505.smartisland.model.IslandMode.Notification) {
                     notif.copy(
                         title = notif.appName,
-                        text = "Contents hidden",
+                        text = contentsHiddenText,
                         actionIntents = emptyList(),
                         media = emptyList()
                     )

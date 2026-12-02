@@ -34,7 +34,9 @@ enum class IdleWidgetKind(val id: String) {
     /** Unread messages and mail count on the left; the island lists the apps. Sits out while there are none. */
     Notifications("notifications"),
     /** Active Do Not Disturb / mode glyph on the left; the island names it. Sits out while no mode is on. */
-    Modes("modes");
+    Modes("modes"),
+    /** Bluetooth while it is on: the connected device's name, or "not connected". */
+    Bluetooth("bluetooth");
 
     companion object {
         fun fromId(id: String): IdleWidgetKind? = values().firstOrNull { it.id == id }

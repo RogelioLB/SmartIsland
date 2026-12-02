@@ -20,8 +20,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.agupta07505.smartisland.R
 import com.agupta07505.smartisland.data.SmartIslandSettings
 import com.agupta07505.smartisland.data.SmartIslandSettingsRepository
 import com.agupta07505.smartisland.ui.glass.Card
@@ -43,7 +45,7 @@ fun FaceIdSettingsSection(
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             Text(
-                text = "Lock screen animation style",
+                text = stringResource(R.string.about_faceid_lock_style),
                 style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.SemiBold
             )
@@ -52,13 +54,43 @@ fun FaceIdSettingsSection(
                 onSelect = { style -> scope.launch { repository.setFaceIdStyle(style) } }
             )
 
+            // Which unlocks end the lock screen scan with the tick: only face unlock, or any (PIN, pattern, password).
+            Text(
+                text = stringResource(R.string.faceid_unlock_mode_title),
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.SemiBold
+            )
+            val unlockMode = com.agupta07505.smartisland.util.FaceUnlockMode.fromId(settings.faceUnlockMode)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                androidx.compose.material3.FilterChip(
+                    selected = unlockMode == com.agupta07505.smartisland.util.FaceUnlockMode.FaceOnly,
+                    onClick = {
+                        scope.launch { repository.setFaceUnlockMode(com.agupta07505.smartisland.util.FaceUnlockMode.FaceOnly.id) }
+                    },
+                    label = { Text(stringResource(R.string.about_face_only), maxLines = 1) }
+                )
+                androidx.compose.material3.FilterChip(
+                    selected = unlockMode == com.agupta07505.smartisland.util.FaceUnlockMode.Any,
+                    onClick = {
+                        scope.launch { repository.setFaceUnlockMode(com.agupta07505.smartisland.util.FaceUnlockMode.Any.id) }
+                    },
+                    label = { Text(stringResource(R.string.about_face_any_unlock), maxLines = 1) }
+                )
+            }
+            Text(
+                text = stringResource(R.string.faceid_unlock_mode_desc),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "Fingerprint animation",
+                    text = stringResource(R.string.about_faceid_fingerprint_anim),
+                    modifier = Modifier.weight(1f).padding(end = 12.dp),
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.SemiBold
                 )
@@ -68,8 +100,7 @@ fun FaceIdSettingsSection(
                 )
             }
             Text(
-                text = "Plays the fingerprint scan when the phone or an app lock prompt is unlocked with a finger. " +
-                    "Off: a fingerprint unlock ends the face scan without it.",
+                text = stringResource(R.string.about_faceid_fingerprint_anim_desc),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -80,7 +111,8 @@ fun FaceIdSettingsSection(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "App Face ID",
+                    text = stringResource(R.string.about_faceid_app_face_id),
+                    modifier = Modifier.weight(1f).padding(end = 12.dp),
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.SemiBold
                 )
@@ -90,14 +122,13 @@ fun FaceIdSettingsSection(
                 )
             }
             Text(
-                text = "Plays the same scan when an app's lock prompt (the phone's app lock) unlocks with your face while the phone is " +
-                    "already unlocked. Read from the system log, so it needs Shizuku. It does not depend on the lock screen Face ID switch.",
+                text = stringResource(R.string.about_faceid_app_face_id_desc),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             if (settings.appFaceIdEnabled) {
                 Text(
-                    text = "App animation style",
+                    text = stringResource(R.string.about_faceid_app_style),
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.SemiBold
                 )

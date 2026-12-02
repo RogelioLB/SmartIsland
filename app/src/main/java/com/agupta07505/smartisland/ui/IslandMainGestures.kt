@@ -384,9 +384,25 @@ internal fun Modifier.islandMainGestures(
                                         } else {
                                             WidgetTapAction.None
                                         }
+                                        // The notification count widget on the pill: a tap anywhere on it shows the
+                                        // stored cards, or, when the island holds none, opens the app whose
+                                        // notification is on top (the icon the widget shows).
+                                        val countFrame = ui.idleFrameNow?.takeIf {
+                                            cb.currentNotifications.isEmpty() && ui.idleWidgetCycle != null && !it.compact &&
+                                                it.kind == com.agupta07505.smartisland.model.IdleWidgetKind.Notifications
+                                        }
                                         if (settings.autoHidePill && ui.isAutoHidden) {
                                             ui.isAutoHidden = false
                                             ui.touch()
+                                        } else if (countFrame != null) {
+                                            val topApp = countFrame.data.notificationSummary.apps.firstOrNull()?.packageName
+                                            if (cb.currentHasIdleStoredCards) {
+                                                cb.currentOnRevealIdleCards()
+                                            } else if (topApp != null) {
+                                                com.agupta07505.smartisland.util.UtilityActions.launchApp(context, topApp, floating = false)
+                                            } else {
+                                                ui.onWidgetGlyphTap?.invoke()
+                                            }
                                         } else if (widgetTap == WidgetTapAction.GlyphTap && ui.onWidgetGlyphTap != null) {
                                             // Idle widget pill, glyph slot: opens the semi-expanded widget island, or
                                             // closes it when it is open.

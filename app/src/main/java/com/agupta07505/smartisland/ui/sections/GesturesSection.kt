@@ -366,9 +366,10 @@ fun GesturesSection(
                                 modifier = Modifier.size(18.dp)
                             )
                             Text(
-                                text = "Swipe actions on the collapsed pill are disabled. Tapping still expands the pill.",
+                                text = stringResource(R.string.gest_pill_swipe_disabled_notice),
                                 style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onErrorContainer
+                                color = MaterialTheme.colorScheme.onErrorContainer,
+                                modifier = Modifier.weight(1f)
                             )
                         }
                     }
@@ -417,10 +418,10 @@ fun GesturesSection(
                                 )
                             }
                             val gestureLabel = when (gesture) {
-                                ConfigurableGesture.PillSwipeLeft -> "Swipe Left"
-                                ConfigurableGesture.PillSwipeRight -> "Swipe Right"
-                                ConfigurableGesture.PillSwipeUp -> "Swipe Up"
-                                ConfigurableGesture.PillSwipeDown -> "Swipe Down"
+                                ConfigurableGesture.PillSwipeLeft -> stringResource(R.string.gest_swipe_left)
+                                ConfigurableGesture.PillSwipeRight -> stringResource(R.string.gest_swipe_right)
+                                ConfigurableGesture.PillSwipeUp -> stringResource(R.string.gest_swipe_up)
+                                ConfigurableGesture.PillSwipeDown -> stringResource(R.string.gest_swipe_down)
                                 else -> stringResource(gesture.titleRes)
                             }
                             Column(modifier = Modifier.padding(end = 8.dp)) {
@@ -479,7 +480,10 @@ fun GesturesSection(
                                     },
                                     fontSize = 11.sp,
                                     fontWeight = FontWeight.Bold,
-                                    color = if (isActionDisabled) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary
+                                    color = if (isActionDisabled) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                    modifier = Modifier.widthIn(max = 120.dp)
                                 )
                             }
                         }
@@ -582,7 +586,8 @@ fun GesturesSection(
                             Text(
                                 text = stringResource(R.string.swipe_action_none_desc),
                                 style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onErrorContainer
+                                color = MaterialTheme.colorScheme.onErrorContainer,
+                                modifier = Modifier.weight(1f)
                             )
                         }
                     }
@@ -631,11 +636,11 @@ fun GesturesSection(
                                 )
                             }
                             val gestureLabel = when (gesture) {
-                                ConfigurableGesture.ExpandedSwipeUp -> "Swipe Up"
-                                ConfigurableGesture.ExpandedSwipeHoldUp -> "Hold & Swipe Up"
-                                ConfigurableGesture.ExpandedSwipeDown -> "Swipe Down"
-                                ConfigurableGesture.ExpandedSwipeLeft -> "Swipe Left"
-                                ConfigurableGesture.ExpandedSwipeRight -> "Swipe Right"
+                                ConfigurableGesture.ExpandedSwipeUp -> stringResource(R.string.gest_swipe_up)
+                                ConfigurableGesture.ExpandedSwipeHoldUp -> stringResource(R.string.gest_hold_swipe_up)
+                                ConfigurableGesture.ExpandedSwipeDown -> stringResource(R.string.gest_swipe_down)
+                                ConfigurableGesture.ExpandedSwipeLeft -> stringResource(R.string.gest_swipe_left)
+                                ConfigurableGesture.ExpandedSwipeRight -> stringResource(R.string.gest_swipe_right)
                                 else -> stringResource(gesture.titleRes)
                             }
                             Column(modifier = Modifier.padding(end = 8.dp)) {
@@ -694,7 +699,10 @@ fun GesturesSection(
                                     },
                                     fontSize = 11.sp,
                                     fontWeight = FontWeight.Bold,
-                                    color = if (isActionDisabled) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.secondary
+                                    color = if (isActionDisabled) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.secondary,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                    modifier = Modifier.widthIn(max = 120.dp)
                                 )
                             }
                         }
@@ -985,7 +993,11 @@ private fun LongPressCard(
                         style = MaterialTheme.typography.labelSmall,
                         fontWeight = FontWeight.Bold,
                         color = if (isOff) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier
+                            .widthIn(max = 120.dp)
+                            .padding(horizontal = 8.dp, vertical = 4.dp)
                     )
                 }
             }

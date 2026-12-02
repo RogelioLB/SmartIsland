@@ -43,6 +43,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
+import com.agupta07505.smartisland.R
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.agupta07505.smartisland.data.INotificationRepository
@@ -78,17 +81,16 @@ fun DemoSection(
         ) {
             Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(
-                    text = "Sample cards",
+                    text = stringResource(R.string.perms_demo_sample_cards),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onSurface
                 )
                 Text(
                     text = when {
-                        notificationRepository == null -> "The island is not ready yet. Open the app again."
-                        !settings.enabled -> "The island is off. Turn it on from the Home tab, then tap a button to see that card."
-                        else -> "Tap Show to put a sample card on the island. Short events leave by themselves; " +
-                            "the others stay until you clear them. Events switched off on the Home tab stay hidden."
+                        notificationRepository == null -> stringResource(R.string.perms_island_not_ready)
+                        !settings.enabled -> stringResource(R.string.perms_demo_island_off)
+                        else -> stringResource(R.string.perms_demo_hint)
                     },
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -99,7 +101,7 @@ fun DemoSection(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = "Open the card expanded",
+                        text = stringResource(R.string.perms_demo_open_expanded),
                         style = MaterialTheme.typography.bodyMedium,
                         fontWeight = FontWeight.SemiBold,
                         color = MaterialTheme.colorScheme.onSurface,
@@ -114,7 +116,12 @@ fun DemoSection(
                 ) {
                     Icon(Icons.Rounded.ClearAll, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp))
-                    Text(if (showingKeys.isEmpty()) "No demo cards showing" else "Clear all demo cards (${showingKeys.size})")
+                    Text(
+                        text = if (showingKeys.isEmpty()) stringResource(R.string.perms_demo_none_showing)
+                        else stringResource(R.string.perms_demo_clear_all, showingKeys.size),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
                 }
             }
         }
@@ -123,9 +130,10 @@ fun DemoSection(
         DemoEvents.available.groupBy { it.group }.entries.forEachIndexed { index, (group, events) ->
             val showingCount = events.count { DemoEvents.keyFor(it) in showingKeys }
             CollapsibleCard(
-                title = group,
+                title = if (com.agupta07505.smartisland.ui.eventGroupRes(group) != 0) androidx.compose.ui.res.stringResource(com.agupta07505.smartisland.ui.eventGroupRes(group)) else group,
                 stateKey = "demo_group_$group",
-                summary = if (showingCount > 0) "$showingCount showing" else "${events.size} samples",
+                summary = if (showingCount > 0) stringResource(R.string.perms_demo_showing_count, showingCount)
+                else stringResource(R.string.perms_demo_samples_count, events.size),
                 icon = iconFor(events.first()),
                 initiallyExpanded = false
             ) {
@@ -135,9 +143,10 @@ fun DemoSection(
                     }
                     val showing = if (event == IslandEvent.FACE_UNLOCK) faceIdState.active else DemoEvents.keyFor(event) in showingKeys
                     val off = !settings.isEventEnabled(event.id)
+                    val offText = if (off) stringResource(R.string.perms_demo_switched_off) else null
                     DemoRow(
-                        title = if (event == IslandEvent.FACE_UNLOCK) "Face ID expanded / mix (no face found)" else event.label,
-                        subtitle = if (off) "Switched off on the Home tab" else null,
+                        title = if (event == IslandEvent.FACE_UNLOCK) stringResource(R.string.perms_demo_faceid_mix_no_face) else androidx.compose.ui.res.stringResource(com.agupta07505.smartisland.ui.eventLabelRes(event)),
+                        subtitle = offText,
                         event = event,
                         showing = showing,
                         enabled = notificationRepository != null || event == IslandEvent.FACE_UNLOCK,
@@ -159,8 +168,8 @@ fun DemoSection(
                     if (event == IslandEvent.FACE_UNLOCK) {
                         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.2f))
                         DemoRow(
-                            title = "Face ID expanded (face accepted)",
-                            subtitle = if (off) "Switched off on the Home tab" else null,
+                            title = stringResource(R.string.perms_demo_faceid_expanded_accepted),
+                            subtitle = offText,
                             event = event,
                             showing = faceIdState.active,
                             enabled = true,
@@ -171,8 +180,8 @@ fun DemoSection(
                         )
                         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.2f))
                         DemoRow(
-                            title = "Face ID mix (face accepted)",
-                            subtitle = if (off) "Switched off on the Home tab" else null,
+                            title = stringResource(R.string.perms_demo_faceid_mix_accepted),
+                            subtitle = offText,
                             event = event,
                             showing = faceIdState.active,
                             enabled = true,
@@ -183,8 +192,8 @@ fun DemoSection(
                         )
                         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.2f))
                         DemoRow(
-                            title = "Face ID cutout mode (no face found)",
-                            subtitle = if (off) "Switched off on the Home tab" else null,
+                            title = stringResource(R.string.perms_demo_faceid_cutout_no_face),
+                            subtitle = offText,
                             event = event,
                             showing = faceIdState.active,
                             enabled = true,
@@ -195,8 +204,8 @@ fun DemoSection(
                         )
                         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.2f))
                         DemoRow(
-                            title = "Face ID cutout mode (face accepted)",
-                            subtitle = if (off) "Switched off on the Home tab" else null,
+                            title = stringResource(R.string.perms_demo_faceid_cutout_accepted),
+                            subtitle = offText,
                             event = event,
                             showing = faceIdState.active,
                             enabled = true,
@@ -270,13 +279,13 @@ private fun DemoRow(
         }
         if (showing) {
             IconButton(onClick = onClear, enabled = enabled) {
-                Icon(Icons.Rounded.Close, contentDescription = "Clear $title")
+                Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.perms_demo_clear_item, title))
             }
         } else {
             FilledTonalButton(onClick = onShow, enabled = enabled) {
                 Icon(Icons.Rounded.PlayArrow, contentDescription = null, modifier = Modifier.size(16.dp))
                 Spacer(Modifier.width(4.dp))
-                Text("Show")
+                Text(stringResource(R.string.perms_demo_show), maxLines = 1)
             }
         }
     }

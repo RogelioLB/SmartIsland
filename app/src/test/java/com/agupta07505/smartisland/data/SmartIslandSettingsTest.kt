@@ -26,7 +26,7 @@ class SmartIslandSettingsTest {
         assertEquals(1f, settings.opacity)
         assertEquals(0xFF000000L, settings.pillColor)
         assertEquals(true, settings.showNotificationActions)
-        assertEquals(true, settings.hideFromNotificationShade)
+        assertEquals(false, settings.hideFromNotificationShade)
         assertEquals(true, settings.autoExpandOnNotification)
         assertEquals(true, settings.autoExpandOnLockScreen)
         assertEquals(true, settings.enableShadow)

@@ -10,6 +10,7 @@ package com.agupta07505.smartisland.util
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import com.agupta07505.smartisland.R
 import com.agupta07505.smartisland.di.SmartIslandRepositories
 import com.agupta07505.smartisland.model.IslandMode
 import com.agupta07505.smartisland.model.IslandNotification
@@ -95,9 +96,13 @@ object InAppStopwatch {
         val card = IslandNotification(
             key = KEY,
             packageName = app.packageName,
-            appName = "Stopwatch",
-            title = "Stopwatch",
-            text = if (s.laps > 0) "Lap ${s.laps}" else "Running",
+            appName = app.getString(R.string.expanded_stopwatch_title),
+            title = app.getString(R.string.expanded_stopwatch_title),
+            text = if (s.laps > 0) {
+                app.getString(R.string.media_stopwatch_lap, s.laps)
+            } else {
+                app.getString(R.string.svc_running)
+            },
             timeMillis = now - elapsed,
             actionIntents = actions,
             // A tap on the card does nothing; without this it would open this app.

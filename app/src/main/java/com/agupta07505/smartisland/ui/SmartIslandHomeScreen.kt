@@ -38,6 +38,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
@@ -49,6 +51,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -654,13 +657,14 @@ private fun StudioTopHeader(
         verticalAlignment = Alignment.CenterVertically
     ) {
         Row(
+            modifier = Modifier.weight(1f, fill = false),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             if (appIcon != null) {
                 Image(
                     bitmap = appIcon,
-                    contentDescription = "Smart Island Logo",
+                    contentDescription = stringResource(R.string.home_logo_desc),
                     modifier = Modifier
                         .size(42.dp)
                         .clip(RoundedCornerShape(12.dp))
@@ -685,12 +689,16 @@ private fun StudioTopHeader(
                     text = stringResource(R.string.app_name),
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.ExtraBold,
-                    color = MaterialTheme.colorScheme.onSurface
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
                 )
                 Text(
                     text = stringResource(R.string.app_subtitle),
                     style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
                 )
             }
         }
@@ -708,6 +716,7 @@ private fun StudioTopHeader(
 
         Box(
             modifier = Modifier
+                .padding(start = 8.dp)
                 .clip(RoundedCornerShape(20.dp))
                 .background(statusColor.copy(alpha = 0.12f))
                 .border(1.dp, statusColor.copy(alpha = 0.3f), RoundedCornerShape(20.dp))
@@ -727,13 +736,15 @@ private fun StudioTopHeader(
                     text = statusText,
                     color = statusColor,
                     fontSize = 12.sp,
-                    fontWeight = FontWeight.Bold
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 1
                 )
             }
         }
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun MasterPowerCard(
     enabled: Boolean,
@@ -786,15 +797,16 @@ private fun MasterPowerCard(
 
         if (!canEnable) {
             // What is still missing, at a glance: one chip per required permission.
-            Row(
+            FlowRow(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp)
                     .padding(bottom = 12.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
-                SetupChip("Accessibility", overlayGranted, onSetupPermissionsClick)
-                SetupChip("Notifications", notificationGranted, onSetupPermissionsClick)
+                SetupChip(stringResource(R.string.diag_accessibility), overlayGranted, onSetupPermissionsClick)
+                SetupChip(stringResource(R.string.diag_notifications), notificationGranted, onSetupPermissionsClick)
             }
             Box(
                 modifier = Modifier
@@ -818,7 +830,9 @@ private fun MasterPowerCard(
                         text = stringResource(R.string.btn_grant_required_permissions),
                         color = Color(0xFFE88C25),
                         style = MaterialTheme.typography.labelSmall,
-                        fontWeight = FontWeight.Bold
+                        fontWeight = FontWeight.Bold,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.weight(1f, fill = false)
                     )
                 }
             }
@@ -828,7 +842,11 @@ private fun MasterPowerCard(
 
 @Composable
 private fun ThemeModeSelector(selected: String, onSelected: (String) -> Unit) {
-    val options = listOf("system" to "System", "light" to "Light", "dark" to "Dark")
+    val options = listOf(
+        "system" to stringResource(R.string.expanded_theme_system),
+        "light" to stringResource(R.string.expanded_theme_light),
+        "dark" to stringResource(R.string.expanded_theme_dark)
+    )
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -853,7 +871,9 @@ private fun ThemeModeSelector(selected: String, onSelected: (String) -> Unit) {
                     style = MaterialTheme.typography.labelLarge,
                     fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
                     color = if (isSelected) MaterialTheme.colorScheme.onSurface
-                    else MaterialTheme.colorScheme.onSurfaceVariant
+                    else MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
                 )
             }
         }
@@ -906,7 +926,7 @@ private fun SettingsOverviewSection(
         SettingsCategoryGroup(title = stringResource(R.string.category_system_core)) {
             FeatureStudioNavigationCard(
                 title = stringResource(R.string.card_permissions_setup_title),
-                subtitle = "Accessibility, notification access, battery",
+                subtitle = stringResource(R.string.home_permissions_subtitle),
                 icon = Icons.Rounded.Shield,
                 iconColor = BadgeGreen,
                 statusText = if (!canEnable) stringResource(R.string.status_action_required) else null,
@@ -916,7 +936,7 @@ private fun SettingsOverviewSection(
 
             FeatureStudioNavigationCard(
                 title = stringResource(R.string.card_backup_restore_title),
-                subtitle = "Export or import all settings",
+                subtitle = stringResource(R.string.home_backup_subtitle),
                 icon = Icons.Rounded.SettingsBackupRestore,
                 iconColor = BadgeBlue,
                 onClick = { onNavigateTo(FeatureDetailSection.BackupRestore) }
@@ -924,7 +944,7 @@ private fun SettingsOverviewSection(
 
             FeatureStudioNavigationCard(
                 title = stringResource(R.string.card_updates_downloads_title),
-                subtitle = "Check GitHub releases and download updates",
+                subtitle = stringResource(R.string.home_updates_subtitle),
                 icon = Icons.Rounded.Download,
                 iconColor = BadgeTeal,
                 onClick = { onNavigateTo(FeatureDetailSection.UpdatesAndDownloads) }
@@ -932,7 +952,7 @@ private fun SettingsOverviewSection(
 
             FeatureStudioNavigationCard(
                 title = stringResource(R.string.card_support_requests_title),
-                subtitle = "Report issues, feature requests & community",
+                subtitle = stringResource(R.string.home_support_subtitle),
                 icon = Icons.Rounded.People,
                 iconColor = BadgePink,
                 onClick = { onNavigateTo(FeatureDetailSection.SupportCommunity) }
@@ -940,10 +960,10 @@ private fun SettingsOverviewSection(
 
             FeatureStudioNavigationCard(
                 title = stringResource(R.string.card_developer_options_title),
-                subtitle = "Diagnostics, log recording & developer options",
+                subtitle = stringResource(R.string.home_developer_subtitle),
                 icon = Icons.Rounded.Code,
                 iconColor = BadgeSlate,
-                statusText = if (settings.recordLogs) "Recording" else null,
+                statusText = if (settings.recordLogs) stringResource(R.string.home_status_recording) else null,
                 statusColor = MaterialTheme.colorScheme.primary,
                 onClick = { onNavigateTo(FeatureDetailSection.DeveloperOptions) }
             )
@@ -978,7 +998,7 @@ private fun SettingsOverviewSection(
 
                 FeatureStudioNavigationCard(
                     title = stringResource(R.string.card_color_studio_title),
-                    subtitle = "Colours, opacity, gradients and card styles",
+                    subtitle = stringResource(R.string.home_color_studio_subtitle),
                     icon = Icons.Rounded.Palette,
                     iconColor = BadgeViolet,
                     statusText = stringResource(R.string.card_color_studio_status, (settings.opacity * 100).toInt()),
@@ -988,7 +1008,7 @@ private fun SettingsOverviewSection(
                 CollapsibleCard(
                     title = stringResource(R.string.island_font_title),
                     stateKey = "settings_appearance_fonts",
-                    summary = "Typography and font mixing",
+                    summary = stringResource(R.string.home_font_summary),
                     icon = Icons.Rounded.FontDownload,
                     initiallyExpanded = false
                 ) {
@@ -1003,7 +1023,7 @@ private fun SettingsOverviewSection(
             SettingsCategoryGroup(title = stringResource(R.string.category_behaviors_launcher)) {
                 FeatureStudioNavigationCard(
                     title = stringResource(R.string.card_notifications_privacy_title),
-                    subtitle = "Which apps and events show, lock screen privacy",
+                    subtitle = stringResource(R.string.home_notifications_subtitle),
                     icon = Icons.Rounded.Notifications,
                     statusText = if (settings.showOnLockScreen) stringResource(R.string.card_notifications_privacy_status_lock) else null,
                     onClick = { onNavigateTo(FeatureDetailSection.NotificationRules) }
@@ -1011,7 +1031,7 @@ private fun SettingsOverviewSection(
 
                 FeatureStudioNavigationCard(
                     title = stringResource(R.string.card_notification_history_title),
-                    subtitle = "Browse notifications the island has shown",
+                    subtitle = stringResource(R.string.home_history_subtitle),
                     icon = Icons.Rounded.History,
                     iconColor = BadgeIndigo,
                     statusText = if (settings.enableNotificationHistory) stringResource(R.string.card_notification_history_status_active) else null,
@@ -1021,7 +1041,7 @@ private fun SettingsOverviewSection(
 
                 FeatureStudioNavigationCard(
                     title = stringResource(R.string.card_app_shortcuts_title),
-                    subtitle = "Launch favourite apps from the island",
+                    subtitle = stringResource(R.string.home_app_shortcuts_subtitle),
                     icon = Icons.Rounded.Apps,
                     iconColor = BadgeTeal,
                     statusText = if (settings.enableAppShortcuts) {
@@ -1036,7 +1056,7 @@ private fun SettingsOverviewSection(
             SettingsCategoryGroup(title = stringResource(R.string.category_interaction)) {
                 FeatureStudioNavigationCard(
                     title = stringResource(R.string.card_gestures_guide_title),
-                    subtitle = "Swipes, taps, long press, sensitivity and vibration",
+                    subtitle = stringResource(R.string.home_gestures_subtitle),
                     icon = Icons.Rounded.Gesture,
                     iconColor = BadgePink,
                     onClick = { onNavigateTo(FeatureDetailSection.GesturesGuide) }
@@ -1146,7 +1166,7 @@ private fun FeatureStudioNavigationCard(
                     text = subtitle,
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
+                    maxLines = 2,
                     overflow = TextOverflow.Ellipsis
                 )
             }
@@ -1159,7 +1179,8 @@ private fun FeatureStudioNavigationCard(
                 style = MaterialTheme.typography.labelSmall,
                 fontWeight = FontWeight.Medium,
                 maxLines = 1,
-                overflow = TextOverflow.Ellipsis
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.widthIn(max = 110.dp)
             )
             Spacer(modifier = Modifier.width(4.dp))
         }
@@ -1279,7 +1300,7 @@ private fun DetailScreenHost(
             ) {
                 Icon(
                     imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
-                    contentDescription = "Back",
+                    contentDescription = stringResource(R.string.home_back),
                     tint = MaterialTheme.colorScheme.onSurface
                 )
             }
@@ -1292,14 +1313,14 @@ private fun DetailScreenHost(
                 FeatureDetailSection.GesturesGuide -> stringResource(R.string.detail_title_gestures_guide)
                 FeatureDetailSection.PermissionsCenter -> stringResource(R.string.detail_title_permissions_center)
                 FeatureDetailSection.BackupRestore -> stringResource(R.string.detail_title_backup_restore)
-                FeatureDetailSection.Diagnostics -> "Diagnostic log"
+                FeatureDetailSection.Diagnostics -> stringResource(R.string.home_diagnostic_log_title)
                 FeatureDetailSection.Timing -> stringResource(R.string.detail_title_timing)
                 FeatureDetailSection.IdleWidgets -> stringResource(R.string.idle_widgets_title)
                 FeatureDetailSection.About -> stringResource(R.string.detail_title_about)
                 FeatureDetailSection.UpdatesAndDownloads -> stringResource(R.string.detail_title_updates_downloads)
                 FeatureDetailSection.SupportCommunity -> stringResource(R.string.detail_title_support_community)
                 FeatureDetailSection.DeveloperOptions -> stringResource(R.string.detail_title_developer_options)
-                FeatureDetailSection.FaceIdSettings -> "Face ID settings"
+                FeatureDetailSection.FaceIdSettings -> stringResource(R.string.home_face_id_settings_title)
                 FeatureDetailSection.WeatherSettings -> stringResource(R.string.weather_cfg_title)
                 FeatureDetailSection.NetSpeedSettings -> stringResource(R.string.net_cfg_title)
                 FeatureDetailSection.CalendarSettings -> stringResource(R.string.cal_cfg_title)
@@ -1308,7 +1329,10 @@ private fun DetailScreenHost(
                 text = title,
                 style = MaterialTheme.typography.titleLarge,
                 color = MaterialTheme.colorScheme.onSurface,
-                fontWeight = FontWeight.Bold
+                fontWeight = FontWeight.Bold,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f)
             )
         }
 
@@ -1492,7 +1516,7 @@ private fun WelcomeDialog(
                 if (appIcon != null) {
                     Image(
                         bitmap = appIcon,
-                        contentDescription = "Smart Island Logo",
+                        contentDescription = stringResource(R.string.home_logo_desc),
                         modifier = Modifier
                             .size(68.dp)
                             .clip(RoundedCornerShape(18.dp))
@@ -1554,7 +1578,9 @@ private fun WelcomeDialog(
                         Text(
                             stringResource(R.string.star_on_github),
                             fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onSecondary
+                            color = MaterialTheme.colorScheme.onSecondary,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier.weight(1f, fill = false)
                         )
                     }
                 }
@@ -1579,7 +1605,9 @@ private fun WelcomeDialog(
                         )
                         Text(
                             stringResource(R.string.join_telegram),
-                            fontWeight = FontWeight.Bold
+                            fontWeight = FontWeight.Bold,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier.weight(1f, fill = false)
                         )
                     }
                 }
@@ -1593,11 +1621,11 @@ private fun WelcomeDialog(
                         contentColor = MaterialTheme.colorScheme.onPrimary
                     )
                 ) {
-                    Text(stringResource(R.string.btn_get_started), fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.btn_get_started), fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
                 }
 
                 TextButton(onClick = onTakeTour, modifier = Modifier.fillMaxWidth()) {
-                    Text("Take a quick tour of the gestures", fontWeight = FontWeight.SemiBold)
+                    Text(stringResource(R.string.home_take_tour), fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center)
                 }
             }
         }

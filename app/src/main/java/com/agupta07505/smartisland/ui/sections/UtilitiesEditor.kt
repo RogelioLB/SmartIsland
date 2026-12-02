@@ -16,6 +16,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -312,6 +314,7 @@ internal fun UtilitiesEditorCard(settings: SmartIslandSettings, repository: Smar
     if (pickingCalculator) CalculatorAppDialog(repository = repository, onClose = { pickingCalculator = false })
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun SelectedItemControls(
     item: UtilityPlacement,
@@ -361,7 +364,7 @@ private fun SelectedItemControls(
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurface
             )
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedButton(onClick = onChooseCalculator) { Text(stringResource(R.string.utilities_editor_calculator_app)) }
                 if (chosen.isNotBlank()) {
                     TextButton(onClick = onForgetCalculator) { Text(stringResource(R.string.utilities_editor_calculator_reset)) }
@@ -391,7 +394,7 @@ private fun SelectedItemControls(
 @Composable
 private fun Stepper(label: String, value: Int, canDecrease: Boolean, canIncrease: Boolean, onChange: (Int) -> Unit) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-        Text(label, color = MaterialTheme.colorScheme.onSurface)
+        Text(label, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f))
         Row(verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = { onChange(value - 1) }, enabled = canDecrease) {
                 Icon(Icons.Rounded.Remove, contentDescription = null)

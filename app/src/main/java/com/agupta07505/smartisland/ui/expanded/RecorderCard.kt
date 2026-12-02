@@ -43,11 +43,13 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.agupta07505.smartisland.R
 import com.agupta07505.smartisland.di.SmartIslandRepositories
 import com.agupta07505.smartisland.model.IslandNotification
 import com.agupta07505.smartisland.model.IslandNotificationAction
@@ -170,15 +172,19 @@ fun RecorderCard(
                 Spacer(Modifier.height(2.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                        text = if (isPaused) "Paused • " else "$statusLabel • ",
+                        text = if (isPaused) stringResource(R.string.expanded_recorder_paused) + " • " else "$statusLabel • ",
                         color = LocalIslandPalette.current.textMuted,
-                        fontSize = 12.sp
+                        fontSize = 12.sp,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f, fill = false)
                     )
                     Text(
                         text = timerText,
                         color = accent,
                         fontSize = 12.sp,
-                        fontWeight = FontWeight.Bold
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 1
                     )
                 }
             }
@@ -202,7 +208,9 @@ fun RecorderCard(
                 ) {
                     Icon(
                         imageVector = if (isPaused) Icons.Rounded.PlayArrow else Icons.Rounded.Pause,
-                        contentDescription = toggleAction.title.ifBlank { if (isPaused) "Resume" else "Pause" },
+                        contentDescription = toggleAction.title.ifBlank {
+                            stringResource(if (isPaused) R.string.expanded_recorder_resume else R.string.expanded_recorder_pause)
+                        },
                         tint = LocalIslandPalette.current.text,
                         modifier = Modifier.size(20.dp)
                     )
@@ -222,18 +230,24 @@ fun RecorderCard(
                         .padding(horizontal = 14.dp),
                     contentAlignment = Alignment.Center
                 ) {
+                    val saveLabel = recorderSaveLabel(stopAction.title)
+                    val saveLabelText = when (saveLabel) {
+                        "Save" -> stringResource(R.string.expanded_recorder_save)
+                        "Stop" -> stringResource(R.string.expanded_recorder_stop)
+                        else -> saveLabel
+                    }
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
                         Icon(
-                            imageVector = if (recorderSaveLabel(stopAction.title) == "Save") Icons.Rounded.Check else Icons.Rounded.Stop,
+                            imageVector = if (saveLabel == "Save") Icons.Rounded.Check else Icons.Rounded.Stop,
                             contentDescription = stopAction.title,
                             tint = Color.White,
                             modifier = Modifier.size(16.dp)
                         )
                         Text(
-                            text = recorderSaveLabel(stopAction.title),
+                            text = saveLabelText,
                             color = Color.White,
                             fontSize = 13.sp,
                             fontWeight = FontWeight.Bold,

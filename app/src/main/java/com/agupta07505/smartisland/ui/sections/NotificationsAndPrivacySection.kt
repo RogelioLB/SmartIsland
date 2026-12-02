@@ -19,6 +19,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -112,6 +114,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.core.graphics.drawable.toBitmap
 import kotlinx.coroutines.Dispatchers
@@ -120,7 +123,7 @@ import kotlinx.coroutines.withContext
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun NotificationsAndPrivacySection(
     settings: SmartIslandSettings,
@@ -232,7 +235,8 @@ fun NotificationsAndPrivacySection(
                                         Text(
                                             text = if (deviceTypeOption == OemDeviceType.AUTO) stringResource(R.string.auto_detect_device, detectedDevice.displayName) else deviceTypeOption.displayName,
                                             fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
-                                            color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
+                                            color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+                                            modifier = Modifier.weight(1f)
                                         )
                                         if (isSelected) {
                                             Icon(
@@ -581,7 +585,7 @@ fun NotificationsAndPrivacySection(
                             .padding(top = 8.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        Row(
+                        FlowRow(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
@@ -641,7 +645,7 @@ fun NotificationsAndPrivacySection(
                     val label = runCatching {
                         val pm = context.packageManager
                         pm.getApplicationLabel(pm.getApplicationInfo(dmPackage, 0)).toString()
-                    }.getOrNull()?.takeIf { it.isNotBlank() } ?: "Download Manager"
+                    }.getOrNull()?.takeIf { it.isNotBlank() } ?: context.getString(R.string.notif_download_manager)
                     (apps + LaunchableApp(packageName = dmPackage, label = label))
                         .sortedBy { it.label.lowercase() }
                 }
@@ -711,7 +715,7 @@ fun NotificationsAndPrivacySection(
                                 fontWeight = FontWeight.SemiBold,
                                 color = MaterialTheme.colorScheme.onSurface
                             )
-                            Row(
+                            FlowRow(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
@@ -752,7 +756,7 @@ fun NotificationsAndPrivacySection(
                                 fontWeight = FontWeight.SemiBold,
                                 color = MaterialTheme.colorScheme.onSurface
                             )
-                            Row(
+                            FlowRow(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
@@ -777,7 +781,7 @@ fun NotificationsAndPrivacySection(
                                 value = settings.notificationCooldownThreshold.toFloat(),
                                 range = 2f..10f,
                                 step = 1f,
-                                suffix = " alerts",
+                                suffix = " " + stringResource(R.string.notif_alerts_unit),
                                 onValueChange = { newVal ->
                                     scope.launch { repository.setNotificationCooldownThreshold(newVal.roundToInt()) }
                                 }
@@ -811,7 +815,8 @@ fun NotificationsAndPrivacySection(
                                     ),
                                     style = MaterialTheme.typography.labelMedium,
                                     fontWeight = FontWeight.SemiBold,
-                                    color = MaterialTheme.colorScheme.primary
+                                    color = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.weight(1f).padding(end = 8.dp)
                                 )
                                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                     OutlinedButton(
@@ -847,13 +852,13 @@ fun NotificationsAndPrivacySection(
                                 ) {
                                     Column(modifier = Modifier.weight(1f)) {
                                         Text(
-                                            text = event.shortLabel,
+                                            text = androidx.compose.ui.res.stringResource(com.agupta07505.smartisland.ui.eventShortLabelRes(event)),
                                             style = MaterialTheme.typography.bodyMedium,
                                             fontWeight = FontWeight.SemiBold,
                                             color = MaterialTheme.colorScheme.onSurface
                                         )
                                         Text(
-                                            text = event.label,
+                                            text = androidx.compose.ui.res.stringResource(com.agupta07505.smartisland.ui.eventLabelRes(event)),
                                             style = MaterialTheme.typography.labelSmall,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
@@ -922,7 +927,8 @@ fun NotificationsAndPrivacySection(
                                     text = stringResource(R.string.cooldown_excluded_count, excludedCount),
                                     style = MaterialTheme.typography.labelMedium,
                                     fontWeight = FontWeight.SemiBold,
-                                    color = MaterialTheme.colorScheme.primary
+                                    color = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.weight(1f).padding(end = 8.dp)
                                 )
 
                                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -1108,9 +1114,11 @@ fun NotificationsAndPrivacySection(
                                 color = MaterialTheme.colorScheme.primary
                             )
                             Text(
-                                text = "Active",
+                                text = stringResource(R.string.status_active),
                                 style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onPrimaryContainer
+                                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
                             )
                         }
                     }
@@ -1132,9 +1140,11 @@ fun NotificationsAndPrivacySection(
                                 color = if (excludedCount > 0) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant
                             )
                             Text(
-                                text = "Excluded",
+                                text = stringResource(R.string.notif_stat_excluded),
                                 style = MaterialTheme.typography.labelSmall,
-                                color = if (excludedCount > 0) MaterialTheme.colorScheme.onErrorContainer else MaterialTheme.colorScheme.onSurfaceVariant
+                                color = if (excludedCount > 0) MaterialTheme.colorScheme.onErrorContainer else MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
                             )
                         }
                     }
@@ -1156,9 +1166,11 @@ fun NotificationsAndPrivacySection(
                                 color = if (mutedCount > 0) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.onSurfaceVariant
                             )
                             Text(
-                                text = "Muted",
+                                text = stringResource(R.string.notif_stat_muted),
                                 style = MaterialTheme.typography.labelSmall,
-                                color = if (mutedCount > 0) MaterialTheme.colorScheme.onTertiaryContainer else MaterialTheme.colorScheme.onSurfaceVariant
+                                color = if (mutedCount > 0) MaterialTheme.colorScheme.onTertiaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
                             )
                         }
                     }
@@ -1224,9 +1236,8 @@ fun NotificationsAndPrivacySection(
                                         maxLines = 1,
                                         overflow = TextOverflow.Ellipsis
                                     )
-                                    Row(
-                                        horizontalArrangement = Arrangement.spacedBy(6.dp),
-                                        verticalAlignment = Alignment.CenterVertically
+                                    FlowRow(
+                                        horizontalArrangement = Arrangement.spacedBy(6.dp)
                                     ) {
                                         if (isExcluded) {
                                             Text(
@@ -1257,7 +1268,7 @@ fun NotificationsAndPrivacySection(
 
                                 Icon(
                                     imageVector = Icons.Rounded.Tune,
-                                    contentDescription = "Configure",
+                                    contentDescription = stringResource(R.string.notif_configure),
                                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                     modifier = Modifier.size(18.dp)
                                 )
@@ -1266,7 +1277,7 @@ fun NotificationsAndPrivacySection(
 
                         if (customizedApps.size > 4) {
                             Text(
-                                text = "+${customizedApps.size - 4} more customized apps",
+                                text = stringResource(R.string.notif_more_customized_apps, customizedApps.size - 4),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.primary,
                                 modifier = Modifier
@@ -1381,7 +1392,7 @@ fun NotificationsAndPrivacySection(
                             trailingIcon = {
                                 if (query.isNotEmpty()) {
                                     IconButton(onClick = { query = "" }) {
-                                        Icon(Icons.Rounded.Close, contentDescription = "Clear search", modifier = Modifier.size(18.dp))
+                                        Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.settings_search_clear),modifier = Modifier.size(18.dp))
                                     }
                                 }
                             },
@@ -1394,7 +1405,7 @@ fun NotificationsAndPrivacySection(
                             modifier = Modifier.fillMaxWidth()
                         )
 
-                        Row(
+                        FlowRow(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(6.dp)
                         ) {
@@ -1433,9 +1444,10 @@ fun NotificationsAndPrivacySection(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
-                                text = "${filteredApps.size} apps",
+                                text = stringResource(R.string.notif_apps_count, filteredApps.size),
                                 style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.weight(1f).padding(end = 6.dp)
                             )
 
                             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -1556,7 +1568,7 @@ fun NotificationsAndPrivacySection(
                                                         )
                                                     } else {
                                                         Text(
-                                                            text = if (isSoundMuted) "Active • Muted" else "Active",
+                                                            text = if (isSoundMuted) stringResource(R.string.notif_active_muted) else stringResource(R.string.status_active),
                                                             style = MaterialTheme.typography.labelSmall,
                                                             color = if (isSoundMuted) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.onSurfaceVariant
                                                         )
@@ -1587,7 +1599,7 @@ fun NotificationsAndPrivacySection(
                                             ) {
                                                 Icon(
                                                     imageVector = Icons.Rounded.Tune,
-                                                    contentDescription = "Options",
+                                                    contentDescription = stringResource(R.string.notif_options),
                                                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                                     modifier = Modifier.size(18.dp)
                                                 )
@@ -1601,7 +1613,7 @@ fun NotificationsAndPrivacySection(
                 },
                 confirmButton = {
                     TextButton(onClick = { showAppManagerDialog = false }) {
-                        Text("Done", fontWeight = FontWeight.Bold)
+                        Text(stringResource(R.string.notif_done), fontWeight = FontWeight.Bold)
                     }
                 }
             )
@@ -1814,7 +1826,7 @@ fun NotificationsAndPrivacySection(
                 },
                 confirmButton = {
                     TextButton(onClick = { selectedAppForOptions = null }) {
-                        Text("Done", fontWeight = FontWeight.Bold)
+                        Text(stringResource(R.string.notif_done), fontWeight = FontWeight.Bold)
                     }
                 },
                 dismissButton = {
@@ -1919,14 +1931,17 @@ private fun PrivacySegmentButton(
             .background(if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f))
             .border(0.5.dp, if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f), RoundedCornerShape(8.dp))
             .bounceClick(onClick)
-            .padding(vertical = 8.dp),
+            .padding(vertical = 8.dp, horizontal = 4.dp),
         contentAlignment = Alignment.Center
     ) {
         Text(
             text = label,
             fontSize = 12.sp,
             color = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
-            fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium
+            fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+            textAlign = TextAlign.Center,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis
         )
     }
 }
@@ -2014,7 +2029,7 @@ private fun LockScreenEventList(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = event.label,
+                        text = androidx.compose.ui.res.stringResource(com.agupta07505.smartisland.ui.eventLabelRes(event)),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.weight(1f)

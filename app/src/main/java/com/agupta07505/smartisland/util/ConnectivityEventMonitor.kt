@@ -19,6 +19,7 @@ import android.location.LocationManager
 import android.net.wifi.WifiManager
 import android.os.Build
 import android.os.SystemClock
+import com.agupta07505.smartisland.R
 import com.agupta07505.smartisland.data.INotificationRepository
 import com.agupta07505.smartisland.data.SmartIslandSettings
 import com.agupta07505.smartisland.model.IslandEvent
@@ -158,7 +159,7 @@ class ConnectivityEventMonitor(
                     packageName = "com.android.systemui",
                     appName = "Wi-Fi",
                     title = lostSsid ?: "Wi-Fi",
-                    text = "Disconnected",
+                    text = context.getString(R.string.svc_disconnected),
                     category = "wifi_disconnected",
                     mode = IslandMode.Bluetooth,
                     timeMillis = System.currentTimeMillis()
@@ -177,7 +178,11 @@ class ConnectivityEventMonitor(
                 packageName = "com.android.systemui",
                 appName = "Wi-Fi",
                 title = ssid ?: "Wi-Fi",
-                text = if (ssid != null) "Connected" else "Wi-Fi connected",
+                text = if (ssid != null) {
+                    context.getString(R.string.expanded_bluetooth_connected)
+                } else {
+                    context.getString(R.string.svc_wifi_connected)
+                },
                 category = "wifi",
                 mode = IslandMode.Bluetooth,
                 timeMillis = System.currentTimeMillis()
@@ -274,8 +279,8 @@ class ConnectivityEventMonitor(
                     key = KEY_VPN_OFF,
                     packageName = "com.android.systemui",
                     appName = "VPN",
-                    title = "VPN disconnected",
-                    text = "Traffic is not protected",
+                    title = context.getString(R.string.svc_vpn_disconnected),
+                    text = context.getString(R.string.svc_vpn_unprotected),
                     category = "vpn_disconnected",
                     mode = IslandMode.Bluetooth,
                     timeMillis = System.currentTimeMillis()
@@ -290,7 +295,14 @@ class ConnectivityEventMonitor(
     private fun showVpn(network: Network) {
         vpnJob?.cancel()
         vpnJob = scope.launch {
-            postVpn("VPN connected", if (settingsProvider().allowNetworkChecks) "Finding location…" else "Secure connection active")
+            postVpn(
+                context.getString(R.string.svc_vpn_connected),
+                if (settingsProvider().allowNetworkChecks) {
+                    context.getString(R.string.svc_vpn_finding_location)
+                } else {
+                    context.getString(R.string.svc_vpn_secure_active)
+                }
+            )
             if (settingsProvider().allowNetworkChecks) {
                 // The tunnel needs a moment before traffic flows through it, so retry a few times.
                 var location: String? = null
@@ -302,7 +314,15 @@ class ConnectivityEventMonitor(
                 if (location == null) {
                     runCatching { AppLogRecorder.w(TAG, "VPN location lookup failed after $LOOKUP_ATTEMPTS attempts") }
                 }
-                postVpn(location ?: "VPN connected", if (location != null) "VPN connected" else "Secure connection active", autoExpand = false)
+                postVpn(
+                    location ?: context.getString(R.string.svc_vpn_connected),
+                    if (location != null) {
+                        context.getString(R.string.svc_vpn_connected)
+                    } else {
+                        context.getString(R.string.svc_vpn_secure_active)
+                    },
+                    autoExpand = false
+                )
             }
             delay(TRANSIENT_DISPLAY_MS)
             repository.removeNotification(KEY_VPN)

@@ -97,13 +97,13 @@ class SmartIslandOverlayService : AccessibilityService() {
                     IslandNotification(
                         key = "system_flashlight",
                         packageName = "com.android.systemui",
-                        appName = "Flashlight",
-                        title = "Flashlight ON",
-                        text = "Tap to turn off",
+                        appName = getString(R.string.expanded_flashlight_title),
+                        title = getString(R.string.expanded_flashlight_on),
+                        text = getString(R.string.expanded_tap_turn_off),
                         mode = com.agupta07505.smartisland.model.IslandMode.Flashlight,
                         timeMillis = System.currentTimeMillis(),
                         actionIntents = listOf(
-                            com.agupta07505.smartisland.model.IslandNotificationAction("Turn Off", null)
+                            com.agupta07505.smartisland.model.IslandNotificationAction(getString(R.string.expanded_turn_off), null)
                         )
                     ),
                     autoExpand = !com.agupta07505.smartisland.util.NotificationCooldownManager.shouldThrottleSystemEvent(
@@ -307,6 +307,13 @@ class SmartIslandOverlayService : AccessibilityService() {
     // Fallback sync: check if keyguard locked state changed on window changes.
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
         runCatchingLogged(TAG, "onAccessibilityEvent failed") {
+            // A banking app came up: switch this service off before the app's own check finds it (see BankAppPause).
+            if (event?.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED &&
+                com.agupta07505.smartisland.util.BankAppPause.isBankApp(this, event.packageName?.toString())
+            ) {
+                com.agupta07505.smartisland.util.BankAppPause.pause(this)
+                return@runCatchingLogged
+            }
             if (destroyed || !::viewModel.isInitialized) return@runCatchingLogged
             // Content-change events arrive in the hundreds per second while any app draws (a playing video or music
             // app, a scrolling list, this island's own animation).
@@ -1078,6 +1085,7 @@ class SmartIslandOverlayService : AccessibilityService() {
 
     override fun onUnbind(intent: Intent?): Boolean {
         isSystemConnected = false
+        isOverlayWindowAttached = false
         com.agupta07505.smartisland.util.SystemServiceRecovery.resetAccessibilityRefreshAttempt()
         com.agupta07505.smartisland.util.UtilityBridge.clear()
         com.agupta07505.smartisland.util.AppLogRecorder.w("OverlayLifecycle", "onUnbind: accessibility overlay service unbound by the system")
@@ -1103,6 +1111,7 @@ class SmartIslandOverlayService : AccessibilityService() {
         com.agupta07505.smartisland.util.AppLogRecorder.w("OverlayLifecycle", "onDestroy: overlay service destroyed (pid=${android.os.Process.myPid()})")
         destroyed = true
         isSystemConnected = false
+        isOverlayWindowAttached = false
         com.agupta07505.smartisland.util.UtilityBridge.clear()
         com.agupta07505.smartisland.util.SystemAnimScale.stop(this)
         unregisterRotationListener()
@@ -1273,12 +1282,15 @@ class SmartIslandOverlayService : AccessibilityService() {
             }
             runCatchingLogged(TAG, "windowManager.addView failed") {
                 windowManager.addView(islandView, collapsedParams(viewModel.displaySettings.value))
+                isOverlayWindowAttached = true
             } ?: run {
                 islandView = null
+                isOverlayWindowAttached = false
             }
         } catch (e: Exception) {
             android.util.Log.e(TAG, "ensureCollapsedWindow fatal", e)
             islandView = null
+            isOverlayWindowAttached = false
         }
     }
 
@@ -1683,6 +1695,7 @@ class SmartIslandOverlayService : AccessibilityService() {
         // Clear the reference before removal so repeated teardown calls are harmless,
         // even when an OEM WindowManager throws while detaching an already-removed view.
         islandView = null
+        isOverlayWindowAttached = false
         lastParams = null
         isWindowExpanded = false
         collapseJob?.cancel()
@@ -1810,7 +1823,7 @@ class SmartIslandOverlayService : AccessibilityService() {
                             launchIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                             startActivity(launchIntent)
                         } else {
-                            Toast.makeText(this, "Can't open ${notification.appName}", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(this, getString(R.string.svc_cant_open_app, notification.appName), Toast.LENGTH_SHORT).show()
                         }
                     }
                 }
@@ -1824,7 +1837,7 @@ class SmartIslandOverlayService : AccessibilityService() {
     private fun launchApp(packageName: String) {
         val launchIntent = packageManager.getLaunchIntentForPackage(packageName)
         if (launchIntent == null) {
-            Toast.makeText(this, "App is no longer available", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, getString(R.string.utility_app_missing), Toast.LENGTH_SHORT).show()
             return
         }
         launchIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
@@ -1915,7 +1928,7 @@ class SmartIslandOverlayService : AccessibilityService() {
     private fun openPackageInSystemFreeform(packageName: String): Boolean {
         val launchIntent = packageManager.getLaunchIntentForPackage(packageName)
         if (launchIntent == null) {
-            Toast.makeText(this, "App is no longer available", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, getString(R.string.utility_app_missing), Toast.LENGTH_SHORT).show()
             return false
         }
         launchIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_MULTIPLE_TASK)
@@ -1928,12 +1941,12 @@ class SmartIslandOverlayService : AccessibilityService() {
     private fun openPackageInLmoFreeform(packageName: String): Boolean {
         val lmo = com.agupta07505.smartisland.util.LmoFreeform
         if (!lmo.isInstalled(this)) {
-            Toast.makeText(this, "LMO Freeform is not installed on this device.", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, getString(R.string.svc_lmo_not_installed), Toast.LENGTH_SHORT).show()
             return false
         }
         val component = lmo.launcherComponent(packageManager, packageName)
         if (component == null) {
-            Toast.makeText(this, "App is no longer available", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, getString(R.string.utility_app_missing), Toast.LENGTH_SHORT).show()
             return false
         }
         val sent = runCatchingLogged(TAG, "Failed to ask LMO Freeform for a window") {
@@ -1945,7 +1958,7 @@ class SmartIslandOverlayService : AccessibilityService() {
     private fun openAppInSplitScreen(packageName: String) {
         val launchIntent = packageManager.getLaunchIntentForPackage(packageName)
         if (launchIntent == null) {
-            Toast.makeText(this, "App is no longer available", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, getString(R.string.utility_app_missing), Toast.LENGTH_SHORT).show()
             viewModel.collapse()
             return
         }
@@ -2031,7 +2044,7 @@ class SmartIslandOverlayService : AccessibilityService() {
 
     private fun openInSystemFreeform(notification: IslandNotification): Boolean {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N) {
-            Toast.makeText(this, "Floating window requires Android 7+.", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, getString(R.string.svc_floating_requires_android_7), Toast.LENGTH_SHORT).show()
             return false
         }
         val bundle = systemFreeformBundle()
@@ -2053,7 +2066,7 @@ class SmartIslandOverlayService : AccessibilityService() {
                     startActivity(launchIntent, bundle)
                     started = true
                 } else {
-                    Toast.makeText(this, "Can't open ${notification.appName}", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(this, getString(R.string.svc_cant_open_app, notification.appName), Toast.LENGTH_SHORT).show()
                 }
             }
         }
@@ -2063,7 +2076,7 @@ class SmartIslandOverlayService : AccessibilityService() {
     private fun openInLmoFreeform(notification: IslandNotification): Boolean {
         val lmo = com.agupta07505.smartisland.util.LmoFreeform
         if (!lmo.isInstalled(this)) {
-            Toast.makeText(this, "LMO Freeform is not installed on this device.", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, getString(R.string.svc_lmo_not_installed), Toast.LENGTH_SHORT).show()
             return false
         }
         val pending = notification.contentIntent
@@ -2176,7 +2189,7 @@ class SmartIslandOverlayService : AccessibilityService() {
         val component = notification.contentIntent?.let { lmo.pendingIntentActivity(it) }
             ?: lmo.launcherComponent(packageManager, notification.packageName)
         if (component == null) {
-            Toast.makeText(this, "Can't open ${notification.appName}", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, getString(R.string.svc_cant_open_app, notification.appName), Toast.LENGTH_SHORT).show()
             return false
         }
         return runCatchingLogged(TAG, "Failed to ask LMO Freeform for a window") {
@@ -2196,10 +2209,10 @@ class SmartIslandOverlayService : AccessibilityService() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val channel = NotificationChannel(
                 OVERLAY_CHANNEL_ID,
-                OVERLAY_CHANNEL_NAME,
+                getString(R.string.svc_overlay_channel_name),
                 NotificationManager.IMPORTANCE_LOW
             ).apply {
-                description = "Keeps the Smart Island overlay running"
+                description = getString(R.string.svc_overlay_channel_desc)
                 setShowBadge(false)
             }
             val nm = getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager
@@ -2218,8 +2231,8 @@ class SmartIslandOverlayService : AccessibilityService() {
                 PendingIntent.FLAG_UPDATE_CURRENT
         )
         return NotificationCompat.Builder(this, OVERLAY_CHANNEL_ID)
-            .setContentTitle("Smart Island is active")
-            .setContentText("Tap to open Smart Island")
+            .setContentTitle(getString(R.string.svc_overlay_notif_title))
+            .setContentText(getString(R.string.svc_overlay_notif_text))
             .setSmallIcon(R.drawable.ic_stat_smart_island)
             .setContentIntent(contentIntent)
             .setOngoing(true)
@@ -2233,6 +2246,13 @@ class SmartIslandOverlayService : AccessibilityService() {
         @Volatile
         var isSystemConnected: Boolean = false
             private set
+
+        @Volatile
+        var isOverlayWindowAttached: Boolean = false
+            private set
+
+        val isOverlayActive: Boolean
+            get() = isSystemConnected && isOverlayWindowAttached
 
         private const val TAG = "SmartIslandOverlayService"
         private const val LMO_TASK_POLL_WINDOW_MS = 3_000L

@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -25,6 +26,7 @@ import androidx.compose.material.icons.rounded.Air
 import androidx.compose.material.icons.rounded.Alarm
 import androidx.compose.material.icons.rounded.BatteryChargingFull
 import androidx.compose.material.icons.rounded.CalendarToday
+import androidx.compose.material.icons.rounded.Bluetooth
 import androidx.compose.material.icons.rounded.DoNotDisturbOn
 import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.material.icons.rounded.AccessTime
@@ -239,6 +241,7 @@ internal fun kindIcon(kind: IdleWidgetKind): ImageVector = when (kind) {
     IdleWidgetKind.DayMoments -> Icons.Rounded.WbTwilight
     IdleWidgetKind.Notifications -> Icons.Rounded.Notifications
     IdleWidgetKind.Modes -> Icons.Rounded.DoNotDisturbOn
+    IdleWidgetKind.Bluetooth -> Icons.Rounded.Bluetooth
 }
 
 internal fun kindTint(kind: IdleWidgetKind): Color = when (kind) {
@@ -253,6 +256,7 @@ internal fun kindTint(kind: IdleWidgetKind): Color = when (kind) {
     IdleWidgetKind.DayMoments -> Color(0xFFFB923C)
     IdleWidgetKind.Notifications -> Color(0xFF3B82F6)
     IdleWidgetKind.Modes -> Color(0xFF8B5CF6)
+    IdleWidgetKind.Bluetooth -> Color(0xFF3B82F6)
 }
 
 internal fun kindTitle(kind: IdleWidgetKind): Int = when (kind) {
@@ -267,6 +271,7 @@ internal fun kindTitle(kind: IdleWidgetKind): Int = when (kind) {
     IdleWidgetKind.DayMoments -> R.string.idle_widget_daymoments_title
     IdleWidgetKind.Notifications -> R.string.idle_widget_notifications_title
     IdleWidgetKind.Modes -> R.string.idle_widget_modes_title
+    IdleWidgetKind.Bluetooth -> R.string.idle_widget_bluetooth_title
 }
 
 internal fun kindDesc(kind: IdleWidgetKind): Int = when (kind) {
@@ -281,6 +286,7 @@ internal fun kindDesc(kind: IdleWidgetKind): Int = when (kind) {
     IdleWidgetKind.DayMoments -> R.string.idle_widget_daymoments_desc
     IdleWidgetKind.Notifications -> R.string.idle_widget_notifications_desc
     IdleWidgetKind.Modes -> R.string.idle_widget_modes_desc
+    IdleWidgetKind.Bluetooth -> R.string.idle_widget_bluetooth_desc
 }
 
 @Composable
@@ -311,14 +317,16 @@ private fun ChoiceChip(label: String, selected: Boolean, modifier: Modifier, onC
             .clip(RoundedCornerShape(9.dp))
             .background(if (selected) MaterialTheme.colorScheme.primary else Color.Transparent)
             .clickable(onClick = onClick)
-            .padding(vertical = 8.dp),
+            .padding(vertical = 8.dp, horizontal = 2.dp),
         contentAlignment = Alignment.Center
     ) {
         Text(
             text = label,
             style = MaterialTheme.typography.labelMedium,
             fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-            color = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant
+            color = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+            maxLines = 2
         )
     }
 }

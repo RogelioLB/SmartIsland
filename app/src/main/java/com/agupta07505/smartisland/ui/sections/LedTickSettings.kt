@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -149,6 +150,7 @@ internal fun LedTickSettingsCard(settings: SmartIslandSettings, repository: Smar
                         ) {
                             Text(
                                 text = stringResource(R.string.led_tick_pace_title),
+                                modifier = Modifier.weight(1f).padding(end = 8.dp),
                                 style = MaterialTheme.typography.labelLarge,
                                 fontWeight = FontWeight.SemiBold,
                                 color = MaterialTheme.colorScheme.onSurface
@@ -215,13 +217,13 @@ internal fun LedTickSettingsCard(settings: SmartIslandSettings, repository: Smar
                                 val modifier = Modifier.weight(1f)
                                 val padding = PaddingValues(horizontal = 4.dp)
                                 if (settings.ledTickColor == id) {
-                                    Button(onClick = { }, modifier = modifier, contentPadding = padding) { Text(stringResource(label), maxLines = 1) }
+                                    Button(onClick = { }, modifier = modifier, contentPadding = padding) { Text(stringResource(label), maxLines = 1, overflow = TextOverflow.Ellipsis) }
                                 } else {
                                     OutlinedButton(
                                         onClick = { scope.launch { repository.setLedTickColor(id) } },
                                         modifier = modifier,
                                         contentPadding = padding
-                                    ) { Text(stringResource(label), maxLines = 1) }
+                                    ) { Text(stringResource(label), maxLines = 1, overflow = TextOverflow.Ellipsis) }
                                 }
                             }
                         }

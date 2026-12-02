@@ -9,7 +9,9 @@ package com.agupta07505.smartisland.ui.expanded
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
+import com.agupta07505.smartisland.R
 import com.agupta07505.smartisland.data.SmartIslandSettings
 import com.agupta07505.smartisland.model.IslandNotification
 
@@ -25,8 +27,8 @@ fun ScreenRecordingExpanded(
         bottomPadding = bottomPadding,
         onCollapse = onCollapse,
         accent = Color(settings.screenRecordingColor),
-        defaultTitle = "Screen recording",
-        statusLabel = "Screen recording",
+        defaultTitle = stringResource(R.string.expanded_recording_title),
+        statusLabel = stringResource(R.string.expanded_recording_title),
         leadingIcon = null
     )
 }

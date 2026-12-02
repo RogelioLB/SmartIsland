@@ -77,6 +77,9 @@ import androidx.compose.material.icons.rounded.Cloud
 import androidx.compose.material.icons.rounded.DirectionsCar
 import androidx.compose.material.icons.rounded.DoNotDisturbOn
 import androidx.compose.material.icons.rounded.NotificationsOff
+import androidx.compose.material.icons.rounded.BluetoothConnected
+import androidx.compose.material.icons.rounded.Bluetooth
+import androidx.compose.material.icons.rounded.Vibration
 import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.material.icons.rounded.SportsEsports
 import androidx.compose.material.icons.rounded.TheaterComedy
@@ -199,7 +202,12 @@ class IdleWidgetFrame(
     val lastSwitchAtMs: Long = 0L,
     /** The same clock at the start of the automatic timer's current wait, and that wait's length (0 = no automatic switching). */
     val cycleStartAtMs: Long = 0L,
-    val cycleMs: Long = 0L
+    val cycleMs: Long = 0L,
+    /**
+     * Status widgets (Bluetooth, the mode) drawn as fixed glyphs next to the right slot instead of taking turns, see
+     * [IdleIndicators].
+     */
+    val indicators: List<IdleWidgetKind> = emptyList()
 )
 
 /**
@@ -248,6 +256,7 @@ internal fun IdleWidgetIslandContent(
                 IdleWidgetKind.NetSpeed -> SpeedIslandBody(shown)
                 IdleWidgetKind.Notifications -> NotificationsIslandBody(shown)
                 IdleWidgetKind.Modes -> ModesIslandBody(shown)
+                IdleWidgetKind.Bluetooth -> BluetoothIslandBody(shown)
                 IdleWidgetKind.LiveClock -> ClockIslandBody(shown)
                 IdleWidgetKind.Clock, IdleWidgetKind.DayMoments -> Unit
             }
@@ -268,7 +277,7 @@ private fun PauseToggle(paused: Boolean, onClick: () -> Unit) {
     ) {
         Icon(
             imageVector = if (paused) Icons.Rounded.PlayArrow else Icons.Rounded.Pause,
-            contentDescription = if (paused) "Resume widget switching" else "Pause widget switching",
+            contentDescription = stringResource(if (paused) R.string.idle_resume_widget_switching else R.string.idle_pause_widget_switching),
             tint = Color.White,
             modifier = Modifier.size(18.dp)
         )
@@ -363,7 +372,7 @@ private fun DateIslandBody(frame: IdleWidgetFrame) {
                     )
                 }
                 Text(
-                    text = "in " + WidgetIslandContent.durationText(at - frame.data.nowMs),
+                    text = stringResource(R.string.idle_in_duration, WidgetIslandContent.durationText(at - frame.data.nowMs)),
                     color = SOFT_WHITE,
                     fontSize = 10.sp,
                     maxLines = 1,
@@ -480,7 +489,7 @@ private fun WindIslandBody(frame: IdleWidgetFrame) {
                 softWrap = false
             )
             Text(
-                text = listOfNotNull("Wind", direction).joinToString(" \u00B7 "),
+                text = listOfNotNull(stringResource(R.string.idle_wind), direction).joinToString(" \u00B7 "),
                 color = SOFT_WHITE,
                 fontSize = 11.sp,
                 maxLines = 1
@@ -560,7 +569,7 @@ private fun AlarmIslandBody(frame: IdleWidgetFrame) {
                 softWrap = false
             )
             Text(
-                text = "in " + WidgetIslandContent.durationText(at - data.nowMs),
+                text = stringResource(R.string.idle_in_duration, WidgetIslandContent.durationText(at - data.nowMs)),
                 color = SOFT_WHITE,
                 fontSize = 11.sp,
                 maxLines = 1,
@@ -684,13 +693,37 @@ private fun AppIcon(packageName: String, size: Dp = 16.dp) {
 }
 
 @Composable
+private fun BluetoothIslandBody(frame: IdleWidgetFrame) {
+    val bluetooth = frame.data.bluetooth
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        Icon(
+            imageVector = if (bluetooth.connected.isEmpty()) Icons.Rounded.Bluetooth else Icons.Rounded.BluetoothConnected,
+            contentDescription = null,
+            tint = if (bluetooth.connected.isEmpty()) Color.White else SKY,
+            modifier = Modifier.size(28.dp)
+        )
+        Column {
+            Text(
+                text = bluetooth.connected.firstOrNull() ?: stringResource(R.string.idle_widget_bluetooth_not_connected),
+                color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis
+            )
+            val more = bluetooth.connected.drop(1)
+            Text(
+                text = if (more.isEmpty()) stringResource(R.string.idle_widget_bluetooth_title) else more.joinToString(", "),
+                color = SOFT_WHITE, fontSize = 10.sp, maxLines = 2, overflow = TextOverflow.Ellipsis
+            )
+        }
+    }
+}
+
+@Composable
 private fun ModesIslandBody(frame: IdleWidgetFrame) {
     val mode = frame.data.mode
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         ModeIcon(mode, size = 28.dp)
         Column {
-            Text(text = mode.name, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(text = DndModes.detail(mode), color = SOFT_WHITE, fontSize = 10.sp, maxLines = 2)
+            Text(text = modeDisplayName(mode), color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(text = modeDisplayDetail(mode), color = SOFT_WHITE, fontSize = 10.sp, maxLines = 2)
         }
     }
 }
@@ -726,6 +759,8 @@ private fun modeFallbackIcon(kind: ModeKind): ImageVector = when (kind) {
     ModeKind.Work -> Icons.Rounded.Work
     ModeKind.Schedule -> Icons.Rounded.Schedule
     ModeKind.Custom -> Icons.Rounded.NotificationsOff
+    ModeKind.Silent -> Icons.Rounded.NotificationsOff
+    ModeKind.Vibrate -> Icons.Rounded.Vibration
 }
 
 @Composable
@@ -821,7 +856,7 @@ internal fun rememberIdleWidgetFrame(
         NetSpeedRules.shouldShow(settings.netSpeedThresholdKbps, data.downBytesPerSecond, data.upBytesPerSecond, netLatch[0])
     netLatch[0] = netShown
     // A widget with nothing to show yet (no alarm set, weather not loaded, battery unread) sits out of the rotation.
-    val visible = scheduled.filter { isAvailable(it, data, settings.idleAlarmHideBeyond12h, weatherShown, netShown, settings.batteryOnlyWhenCharging) }
+    val allVisible = scheduled.filter { isAvailable(it, data, settings.idleAlarmHideBeyond12h, weatherShown, netShown, settings.batteryOnlyWhenCharging) }
         .ifEmpty {
             scheduled.filter {
                 it !in NEEDS_CONTENT_KINDS &&
@@ -829,6 +864,12 @@ internal fun rememberIdleWidgetFrame(
                     !(it == IdleWidgetKind.NetSpeed && !netShown)
             }
         }
+    // Bluetooth and the mode stay put as glyphs beside the right slot rather than taking turns, as long as some other
+    // widget is left to take the turns.
+    val rotating = allVisible.filter { it !in INDICATOR_KINDS }
+    val visible = rotating.ifEmpty { allVisible }
+    // Always glyphs, never turns: with nothing else to show, the pill shows only them (see IdleWidgetSlot).
+    val indicatorKinds = kinds.filter { it in INDICATOR_KINDS }
     var step by remember { mutableIntStateOf(0) }
     val cycleMs = settings.idleWidgetCycleSeconds * 1000L
     // The widget island's pause button holds the pill on its widget: no automatic switching (a swipe still steps it).
@@ -875,7 +916,8 @@ internal fun rememberIdleWidgetFrame(
                                     nowMs = System.currentTimeMillis(),
                                     hasWeather = data.weather != null,
                                     notificationCount = data.notificationSummary.total,
-                                    modeActive = data.mode.active
+                                    modeActive = data.mode.active,
+                                    bluetoothOn = data.bluetooth.on
                                 )
                             }
                         } else {
@@ -960,9 +1002,48 @@ internal fun rememberIdleWidgetFrame(
         tickAnimates = IdleSlots.ticksAnimate(saverOn, SystemAnimScale.animationsOff()),
         lastSwitchAtMs = lastSwitchAt,
         cycleStartAtMs = cycleStartAt,
-        cycleMs = if (rotates) cycleMs else 0L
+        cycleMs = if (rotates) cycleMs else 0L,
+        indicators = indicatorKinds
     )
 }
+
+/** Widgets shown as fixed status glyphs (see [IdleWidgetFrame.indicators]). */
+private val INDICATOR_KINDS = setOf(IdleWidgetKind.Modes, IdleWidgetKind.Bluetooth)
+
+/**
+ * The fixed status glyphs beside the right slot: the active mode (silent, vibrate, Do Not Disturb, ...) and Bluetooth
+ * (blue while a device is connected). Each one is there only while it applies; nothing moves or takes turns.
+ */
+@Composable
+internal fun IdleIndicators(frame: IdleWidgetFrame?) {
+    if (frame == null || frame.compact || frame.indicators.isEmpty()) return
+    val data = frame.data
+    val size = (12f * frame.glyphScale).dp
+    Row(
+        modifier = Modifier.graphicsLayer { alpha = frame.appear.value },
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(3.dp)
+    ) {
+        for (kind in frame.indicators) {
+            when (kind) {
+                IdleWidgetKind.Modes -> if (data.mode.active) ModeIcon(data.mode, size = size)
+                IdleWidgetKind.Bluetooth -> if (data.bluetooth.on) {
+                    val connected = data.bluetooth.connected.isNotEmpty()
+                    Icon(
+                        imageVector = if (connected) Icons.Rounded.BluetoothConnected else Icons.Rounded.Bluetooth,
+                        contentDescription = data.bluetooth.connected.firstOrNull(),
+                        tint = if (connected) SKY else SOFT_WHITE,
+                        modifier = Modifier.size(size)
+                    )
+                }
+                else -> Unit
+            }
+        }
+    }
+}
+
+/** Characters of a Bluetooth device name the pill shows before cutting it. */
+private const val BLUETOOTH_NAME_MAX = 12
 
 private val NEEDS_CONTENT_KINDS = setOf(
     IdleWidgetKind.Clock, IdleWidgetKind.DayMoments, IdleWidgetKind.Battery, IdleWidgetKind.Notifications, IdleWidgetKind.Modes
@@ -979,6 +1060,7 @@ private fun isAvailable(
     IdleWidgetKind.Clock, IdleWidgetKind.DayMoments -> false
     IdleWidgetKind.Notifications -> data.notificationSummary.total > 0
     IdleWidgetKind.Modes -> data.mode.active
+    IdleWidgetKind.Bluetooth -> data.bluetooth.on
     IdleWidgetKind.NextAlarm -> System.currentTimeMillis().let { now ->
         if (hideFarAlarm) WidgetIslandContent.alarmInWindow(data.nextAlarmMs, now) else data.nextAlarmMs > now
     }
@@ -996,6 +1078,8 @@ private fun isAvailable(
 @Composable
 internal fun IdleWidgetSlot(frame: IdleWidgetFrame?, right: Boolean) {
     if (frame == null || frame.compact) return
+    // Bluetooth and the mode are drawn as fixed glyphs (IdleIndicators), never as a turn of their own.
+    if (frame.kind in frame.indicators) return
     AnimatedContent(
         modifier = Modifier.graphicsLayer { alpha = frame.appear.value }.clipToBounds(),
         targetState = frame.kind,
@@ -1356,6 +1440,9 @@ internal fun IdleWidgetIcon(kind: IdleWidgetKind, frame: IdleWidgetFrame, size: 
             if (data.speedIsUpload) Icons.Rounded.ArrowUpward to ORANGE else Icons.Rounded.ArrowDownward to SKY
         IdleWidgetKind.Notifications -> Icons.Rounded.Notifications to SOFT_WHITE
         IdleWidgetKind.Modes -> modeFallbackIcon(data.mode.kind) to SOFT_WHITE
+        IdleWidgetKind.Bluetooth ->
+            if (data.bluetooth.connected.isEmpty()) Icons.Rounded.Bluetooth to SOFT_WHITE
+            else Icons.Rounded.BluetoothConnected to SKY
     }
     val snapshot = data.weather
     if (kind == IdleWidgetKind.Weather && snapshot != null) {
@@ -1609,6 +1696,16 @@ internal fun IdleWidgetValue(kind: IdleWidgetKind, frame: IdleWidgetFrame, compa
         IdleWidgetKind.Notifications -> text = NotificationCounts.badgeText(data.notificationSummary.total)
         // The small circle has no room for a name: the mode's own glyph is drawn there instead ([IdleWidgetCompact]).
         IdleWidgetKind.Modes -> text = ""
+        IdleWidgetKind.Bluetooth -> {
+            val name = data.bluetooth.connected.firstOrNull()
+            // The pill has room for a short name only: longer ones are cut with an ellipsis.
+            text = when {
+                name == null -> if (compact) "" else stringResource(R.string.idle_widget_bluetooth_on_short)
+                name.length > BLUETOOTH_NAME_MAX -> name.take(BLUETOOTH_NAME_MAX - 1).trimEnd() + "\u2026"
+                else -> name
+            }
+            if (name != null) color = SKY
+        }
     }
     if (monochrome) color = Color.White
     val size = if (!compact) (11f * frame.glyphScale).sp else when (kind) {

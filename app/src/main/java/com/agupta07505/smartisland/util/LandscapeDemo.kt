@@ -10,6 +10,7 @@ package com.agupta07505.smartisland.util
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import com.agupta07505.smartisland.R
 import com.agupta07505.smartisland.data.INotificationRepository
 import com.agupta07505.smartisland.data.OrientationState
 import com.agupta07505.smartisland.data.SmartIslandSettings
@@ -165,36 +166,36 @@ object LandscapeDemo {
         )
         return when (card) {
             LabCard.MUSIC -> IslandNotification(
-                key = key, packageName = "com.spotify.music", appName = "Music",
+                key = key, packageName = "com.spotify.music", appName = context.getString(R.string.mode_music_player),
                 title = "Midnight City", text = "M83",
                 actionIntents = listOf(button("Previous"), button("Pause"), button("Next")),
                 mediaPositionMs = 92_000L, mediaDurationMs = 243_000L, mediaIsPlaying = true,
                 mode = IslandMode.Music, timeMillis = now
             )
             LabCard.MESSAGE -> IslandNotification(
-                key = key, packageName = "com.google.android.apps.messaging", appName = "Messages",
-                title = "Sam", text = "Are we still on for tonight?",
-                bigText = "Are we still on for tonight? I booked the table for 8.",
+                key = key, packageName = "com.google.android.apps.messaging", appName = context.getString(R.string.svc_demo_messages),
+                title = "Sam", text = context.getString(R.string.svc_demo_msg_text),
+                bigText = context.getString(R.string.svc_demo_msg_big_short),
                 mode = IslandMode.Notification, timeMillis = now
             )
             LabCard.DOWNLOAD -> IslandNotification(
                 key = key, packageName = "com.android.chrome", appName = "Chrome",
                 title = "holiday-video.mp4", text = "62% • 4.2 MB/s", progress = 62, progressMax = 100,
                 mode = IslandMode.DownloadUpload, transferKind = TransferKind.DOWNLOAD,
-                transferDetail = "4.2 MB/s • 3 min left", timeMillis = now
+                transferDetail = context.getString(R.string.svc_demo_download_detail), timeMillis = now
             )
-            LabCard.SIBLING_A -> chat("Ana", "Lunch tomorrow?")
-            LabCard.SIBLING_B -> chat("Ben", "Sent you the file")
-            LabCard.SIBLING_C -> chat("Cleo", "Call me when you can")
+            LabCard.SIBLING_A -> chat("Ana", context.getString(R.string.svc_demo_chat_lunch))
+            LabCard.SIBLING_B -> chat("Ben", context.getString(R.string.svc_demo_chat_file))
+            LabCard.SIBLING_C -> chat("Cleo", context.getString(R.string.svc_demo_chat_call))
             LabCard.CALL -> IslandNotification(
-                key = key, packageName = "com.google.android.dialer", appName = "Phone",
-                title = "Alex Morgan", text = "Incoming call",
+                key = key, packageName = "com.google.android.dialer", appName = context.getString(R.string.svc_demo_phone),
+                title = "Alex Morgan", text = context.getString(R.string.card_call_incoming),
                 actionIntents = listOf(button("Decline"), button("Answer")),
                 mode = IslandMode.IncomingCall, timeMillis = now
             )
             LabCard.PLUG -> IslandNotification(
-                key = key, packageName = "com.android.systemui", appName = "System",
-                title = "Plugged in", text = "78%", category = "battery_plugged_in",
+                key = key, packageName = "com.android.systemui", appName = context.getString(R.string.category_system_core),
+                title = context.getString(R.string.media_battery_plugged_in), text = "78%", category = "battery_plugged_in",
                 mode = IslandMode.Battery, timeMillis = now
             )
         }

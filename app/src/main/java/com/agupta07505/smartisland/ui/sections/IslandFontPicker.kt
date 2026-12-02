@@ -46,6 +46,7 @@ import androidx.compose.ui.unit.sp
 import com.agupta07505.smartisland.R
 import com.agupta07505.smartisland.data.SmartIslandSettings
 import com.agupta07505.smartisland.ui.IslandFontOptions
+import com.agupta07505.smartisland.ui.displayLabel
 import com.agupta07505.smartisland.ui.forgetCustomFontFamily
 import com.agupta07505.smartisland.ui.islandFontFamily
 import com.agupta07505.smartisland.util.CustomFonts
@@ -123,8 +124,8 @@ internal fun IslandFontPicker(
         }
         IslandFontOptions.forEach { option ->
             FontRow(
-                label = option.label,
-                note = option.note,
+                label = option.displayLabel(),
+                note = stringResource(option.noteRes),
                 family = option.family,
                 isSelected = selected.isNotEmpty() && option.id == selected,
                 onClick = { onSelected(option.id) }

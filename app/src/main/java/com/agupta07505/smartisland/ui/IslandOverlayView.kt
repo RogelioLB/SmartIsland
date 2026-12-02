@@ -471,6 +471,7 @@ fun IslandOverlayView(
                     ui = ui,
                     animSpeed = settings.animationSpeed(isLandscape),
                     idleSuppressed = idleWidgetsSuppressed || tickPillHold,
+                    isLandscape = isLandscape,
                     modifier = Modifier.align(Alignment.TopCenter).then(pillContentFade)
                 )
                 // The clock widget's tick on the full hour, over whatever the pill shows (also while the idle widgets

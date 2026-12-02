@@ -57,7 +57,7 @@ data class SmartIslandSettings(
     val showLiveEventsInForeground: Boolean = false,
     val lockScreenPrivacy: String = "AppIconOnly",
     val showNotificationActions: Boolean = true,
-    val hideFromNotificationShade: Boolean = true,
+    val hideFromNotificationShade: Boolean = false,
     val liveActivitiesEnabled: Boolean = true,
     val navigationEnabled: Boolean = true,
     val disabledNotificationPackages: Set<String> = emptySet(),

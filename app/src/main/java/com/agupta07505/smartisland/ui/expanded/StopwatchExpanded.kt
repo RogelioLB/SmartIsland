@@ -43,6 +43,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
+import com.agupta07505.smartisland.R
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -210,7 +213,8 @@ private fun StopwatchExpandedMiui(
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(14.dp)
+            horizontalArrangement = Arrangement.spacedBy(14.dp),
+            modifier = Modifier.weight(1f, fill = false)
         ) {
             Box(
                 modifier = Modifier
@@ -221,7 +225,7 @@ private fun StopwatchExpandedMiui(
             ) {
                 Icon(
                     imageVector = Icons.Rounded.AvTimer,
-                    contentDescription = "Stopwatch",
+                    contentDescription = stringResource(R.string.expanded_stopwatch_title),
                     tint = stopwatchColor,
                     modifier = Modifier
                         .size(22.dp)
@@ -240,22 +244,25 @@ private fun StopwatchExpandedMiui(
                 Spacer(Modifier.height(2.dp))
                 val notifText = notification?.text.orEmpty()
                 val notifTitle = notification?.title.orEmpty()
+                val localizedStopwatch = stringResource(R.string.expanded_stopwatch_title)
                 val subtitle = if (isPaused) {
-                    "Paused"
+                    stringResource(R.string.media_paused)
                 } else if (lapCount > 1) {
-                    "Lap $lapCount"
-                } else if (notifText.isNotBlank() && !notifText.equals("Stopwatch", ignoreCase = true) && !notifText.contains("00:")) {
+                    stringResource(R.string.media_stopwatch_lap, lapCount)
+                } else if (notifText.isNotBlank() && !notifText.equals("Stopwatch", ignoreCase = true) && !notifText.equals(localizedStopwatch, ignoreCase = true) && !notifText.contains("00:")) {
                     notifText
-                } else if (notifTitle.isNotBlank() && !notifTitle.equals("Stopwatch", ignoreCase = true) && !notifTitle.contains("00:")) {
+                } else if (notifTitle.isNotBlank() && !notifTitle.equals("Stopwatch", ignoreCase = true) && !notifTitle.equals(localizedStopwatch, ignoreCase = true) && !notifTitle.contains("00:")) {
                     notifTitle
                 } else {
-                    "Stopwatch Active"
+                    stringResource(R.string.media_stopwatch_active)
                 }
                 Text(
                     text = subtitle,
                     color = stopwatchColor,
                     fontSize = 12.sp,
-                    fontWeight = FontWeight.SemiBold
+                    fontWeight = FontWeight.SemiBold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
                 )
             }
         }
@@ -292,7 +299,7 @@ private fun StopwatchExpandedMiui(
             ) {
                 Icon(
                     imageVector = Icons.Rounded.Flag,
-                    contentDescription = "Lap",
+                    contentDescription = stringResource(R.string.media_lap),
                     tint = Color(0xFFE4E4E7),
                     modifier = Modifier.size(16.dp)
                 )
@@ -337,7 +344,7 @@ private fun StopwatchExpandedMiui(
             ) {
                 Icon(
                     imageVector = if (isPaused) Icons.Rounded.PlayArrow else Icons.Rounded.Pause,
-                    contentDescription = if (isPaused) "Resume" else "Pause",
+                    contentDescription = if (isPaused) stringResource(R.string.media_resume) else stringResource(R.string.media_pause),
                     tint = Color.Black,
                     modifier = Modifier.size(18.dp)
                 )
@@ -364,7 +371,7 @@ private fun StopwatchExpandedMiui(
             ) {
                 Icon(
                     imageVector = Icons.Rounded.Refresh,
-                    contentDescription = "Reset",
+                    contentDescription = stringResource(R.string.idle_select_reset),
                     tint = Color(0xFFE4E4E7),
                     modifier = Modifier.size(16.dp)
                 )
@@ -424,7 +431,8 @@ private fun StopwatchExpandedCurrent(
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(14.dp)
+            horizontalArrangement = Arrangement.spacedBy(14.dp),
+            modifier = Modifier.weight(1f, fill = false)
         ) {
             Box(
                 modifier = Modifier
@@ -435,7 +443,7 @@ private fun StopwatchExpandedCurrent(
             ) {
                 Icon(
                     imageVector = Icons.Rounded.AvTimer,
-                    contentDescription = "Stopwatch",
+                    contentDescription = stringResource(R.string.expanded_stopwatch_title),
                     tint = stopwatchColor,
                     modifier = Modifier
                         .size(22.dp)
@@ -454,20 +462,23 @@ private fun StopwatchExpandedCurrent(
                 Spacer(Modifier.height(2.dp))
                 val notifText = notification?.text.orEmpty()
                 val notifTitle = notification?.title.orEmpty()
+                val localizedStopwatch = stringResource(R.string.expanded_stopwatch_title)
                 val subtitle = if (isPaused) {
-                    "Paused"
-                } else if (notifText.isNotBlank() && !notifText.equals("Stopwatch", ignoreCase = true) && !notifText.contains("00:")) {
+                    stringResource(R.string.media_paused)
+                } else if (notifText.isNotBlank() && !notifText.equals("Stopwatch", ignoreCase = true) && !notifText.equals(localizedStopwatch, ignoreCase = true) && !notifText.contains("00:")) {
                     notifText
-                } else if (notifTitle.isNotBlank() && !notifTitle.equals("Stopwatch", ignoreCase = true) && !notifTitle.contains("00:")) {
+                } else if (notifTitle.isNotBlank() && !notifTitle.equals("Stopwatch", ignoreCase = true) && !notifTitle.equals(localizedStopwatch, ignoreCase = true) && !notifTitle.contains("00:")) {
                     notifTitle
                 } else {
-                    "Stopwatch Active"
+                    stringResource(R.string.media_stopwatch_active)
                 }
                 Text(
                     text = subtitle,
                     color = stopwatchColor,
                     fontSize = 12.sp,
-                    fontWeight = FontWeight.SemiBold
+                    fontWeight = FontWeight.SemiBold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
                 )
             }
         }

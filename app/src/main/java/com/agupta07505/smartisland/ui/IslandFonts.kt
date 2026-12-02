@@ -8,6 +8,8 @@
 package com.agupta07505.smartisland.ui
 
 import android.content.Context
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.DeviceFontFamilyName
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
@@ -19,8 +21,15 @@ import com.agupta07505.smartisland.model.FontSlot
 import com.agupta07505.smartisland.util.CustomFonts
 import java.util.concurrent.ConcurrentHashMap
 
-/** One built-in choice in the font picker. [family] is what the island text uses. */
-internal data class IslandFontOption(val id: String, val label: String, val note: String, val family: FontFamily)
+/**
+ * One built-in choice in the font picker. [family] is what the island text uses. [labelRes] is set for names that get
+ * translated (System, Monospace); brand font names keep [label] as is. [noteRes] is the short description.
+ */
+internal data class IslandFontOption(val id: String, val label: String, val labelRes: Int?, val noteRes: Int, val family: FontFamily)
+
+/** The name shown for this font in the picker. */
+@Composable
+internal fun IslandFontOption.displayLabel(): String = labelRes?.let { stringResource(it) } ?: label
 
 private val LoraFamily = FontFamily(
     Font(R.font.lora_400, FontWeight.Normal),
@@ -45,12 +54,12 @@ private val PoppinsFamily = FontFamily(
  * THIRD_PARTY_FONTS.md). Any other font is added by the user from a .ttf or .otf file.
  */
 internal val IslandFontOptions: List<IslandFontOption> = listOf(
-    IslandFontOption(SmartIslandSettings.FONT_SYSTEM, "System", "Your phone's own font", FontFamily.Default),
-    IslandFontOption(SmartIslandSettings.FONT_SERIF, "Serif", "The phone's serif font", FontFamily.Serif),
-    IslandFontOption(SmartIslandSettings.FONT_LORA, "Lora", "A warm, readable serif", LoraFamily),
-    IslandFontOption(SmartIslandSettings.FONT_INTER_DISPLAY, "Inter Display", "A clean, modern sans", InterDisplayFamily),
-    IslandFontOption(SmartIslandSettings.FONT_POPPINS, "Poppins", "Round, geometric sans", PoppinsFamily),
-    IslandFontOption(SmartIslandSettings.FONT_MONOSPACE, "Monospace", "Fixed width, like code", FontFamily.Monospace)
+    IslandFontOption(SmartIslandSettings.FONT_SYSTEM, "System", R.string.theme_font_system, R.string.theme_font_system_note, FontFamily.Default),
+    IslandFontOption(SmartIslandSettings.FONT_SERIF, "Serif", null, R.string.theme_font_serif_note, FontFamily.Serif),
+    IslandFontOption(SmartIslandSettings.FONT_LORA, "Lora", null, R.string.theme_font_lora_note, LoraFamily),
+    IslandFontOption(SmartIslandSettings.FONT_INTER_DISPLAY, "Inter Display", null, R.string.theme_font_inter_display_note, InterDisplayFamily),
+    IslandFontOption(SmartIslandSettings.FONT_POPPINS, "Poppins", null, R.string.theme_font_poppins_note, PoppinsFamily),
+    IslandFontOption(SmartIslandSettings.FONT_MONOSPACE, "Monospace", R.string.theme_font_monospace, R.string.theme_font_monospace_note, FontFamily.Monospace)
 )
 
 internal fun islandFontFamily(id: String): FontFamily =

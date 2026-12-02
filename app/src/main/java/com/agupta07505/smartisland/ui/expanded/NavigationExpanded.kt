@@ -37,12 +37,14 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.clickable
+import com.agupta07505.smartisland.R
 import com.agupta07505.smartisland.data.SmartIslandSettings
 import com.agupta07505.smartisland.model.IslandNotification
 import com.agupta07505.smartisland.ui.bounceClick
@@ -61,13 +63,17 @@ fun NavigationExpanded(
     val context = LocalContext.current
     val navColor = Color(settings.navigationColor)
 
-    val card = remember(notification) {
+    val sampleDistance = stringResource(R.string.expanded_nav_sample_distance)
+    val sampleInstruction = stringResource(R.string.expanded_nav_sample_instruction)
+    val sampleDetail = stringResource(R.string.expanded_nav_sample_detail)
+    val sampleEta = stringResource(R.string.expanded_nav_sample_eta)
+    val card = remember(notification, sampleDistance, sampleInstruction, sampleDetail, sampleEta) {
         if (notification == null) {
             NavigationCardText(
-                distance = "In 300 m",
-                instruction = "Turn left onto MG Road",
-                detail = "Stay in the left lane",
-                eta = "24 min remaining \u2022 8.5 km"
+                distance = sampleDistance,
+                instruction = sampleInstruction,
+                detail = sampleDetail,
+                eta = sampleEta
             )
         } else {
             NavigationParser.cardText(notification.title, notification.text)
@@ -143,7 +149,7 @@ fun NavigationExpanded(
                     fontWeight = FontWeight.SemiBold
                 )
                 Text(
-                    text = card.eta.ifEmpty { "Turn-by-turn guidance" },
+                    text = card.eta.ifEmpty { stringResource(R.string.expanded_nav_guidance) },
                     color = LocalIslandPalette.current.textSecondary,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -163,7 +169,8 @@ fun NavigationExpanded(
                     text = distanceText,
                     color = navColor,
                     fontSize = 12.sp,
-                    fontWeight = FontWeight.Bold
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 1
                 )
             }
         }
@@ -227,7 +234,9 @@ fun NavigationExpanded(
                     text = distanceText,
                     color = navColor,
                     fontSize = 12.sp,
-                    fontWeight = FontWeight.SemiBold
+                    fontWeight = FontWeight.SemiBold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
                 )
             }
         }
@@ -264,7 +273,8 @@ fun NavigationExpanded(
                                 text = action.title,
                                 color = Color(0xFF1F2937),
                                 fontSize = 11.sp,
-                                fontWeight = FontWeight.Medium
+                                fontWeight = FontWeight.Medium,
+                                maxLines = 1
                             )
                         }
                     }

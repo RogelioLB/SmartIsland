@@ -11,7 +11,7 @@ package com.agupta07505.smartisland.model
  * Do Not Disturb / mode idle widget: the pill's left slot shows the active mode's glyph, the island its glyph and
  * name. Pure rules; reading the system is util/DndModeReader.kt.
  */
-enum class ModeKind { Dnd, TotalSilence, AlarmsOnly, Bedtime, Driving, Theater, Gaming, Work, Schedule, Custom }
+enum class ModeKind { Dnd, TotalSilence, AlarmsOnly, Bedtime, Driving, Theater, Gaming, Work, Schedule, Custom, Silent, Vibrate }
 
 /**
  * Active mode: [name] is the system's own (else [DndModes.defaultName]); [iconRes] / [iconPackage] point at its icon,
@@ -61,6 +61,8 @@ object DndModes {
         ModeKind.Work -> "Work"
         ModeKind.Schedule -> "Schedule"
         ModeKind.Custom -> "Mode"
+        ModeKind.Silent -> "Silent"
+        ModeKind.Vibrate -> "Vibrate"
     }
 
     /**
@@ -93,13 +95,25 @@ object DndModes {
         ModeKind.Dnd -> 7
         ModeKind.TotalSilence -> 8
         ModeKind.AlarmsOnly -> 9
+        // The ringer mode is not a Do Not Disturb mode: any of the above wins over it.
+        ModeKind.Silent -> 10
+        ModeKind.Vibrate -> 11
     }
 
     fun pick(active: List<ModeStatus>): ModeStatus? = active.minByOrNull { rank(it.kind) }
 
     fun withName(kind: ModeKind, name: String?): String = name?.trim().takeUnless { it.isNullOrEmpty() } ?: defaultName(kind)
 
+    /** The ringer's silent / vibrate mode as a mode, shown while no Do Not Disturb mode is on. */
+    fun fromRinger(silent: Boolean, vibrate: Boolean): ModeStatus = when {
+        silent -> ModeStatus(true, ModeKind.Silent, defaultName(ModeKind.Silent))
+        vibrate -> ModeStatus(true, ModeKind.Vibrate, defaultName(ModeKind.Vibrate))
+        else -> ModeStatus.Off
+    }
+
     fun detail(status: ModeStatus): String = when {
+        status.kind == ModeKind.Silent -> "Ringer is silenced"
+        status.kind == ModeKind.Vibrate -> "Ringer only vibrates"
         status.fromRule -> "Mode is on"
         status.filter == FILTER_NONE -> "Nothing can interrupt"
         status.filter == FILTER_ALARMS -> "Only alarms can interrupt"
